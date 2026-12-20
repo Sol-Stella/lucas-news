@@ -336,7 +336,7 @@
                 <span class="text-xs font-extrabold text-[var(--accent-deep)]">#${item.label}${item.pos ? ` · ${item.pos}` : ""}</span>
                 <div class="text-2xl font-black">${item.word}</div>
               </div>
-              <button type="button" data-speak="${item.word}" class="touch-btn px-3 rounded-2xl bg-[var(--accent-soft)] font-bold text-sm">Listen</button>
+              <button type="button" data-speak="${item.word}" aria-label="Hear ${item.word}" class="touch-btn w-12 h-12 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent-deep)] flex items-center justify-center shrink-0">${SPEAKER_SVG}</button>
             </div>
             <p class="text-slate-700 bg-slate-50 rounded-2xl p-3">${item.meaning}</p>
             ${item.hint ? `<p class="text-xs font-bold text-[var(--accent-deep)] px-1">${item.hint}</p>` : ""}
@@ -523,6 +523,46 @@
       flushQueue();
       pullQuizLogsFromSheet(webhookUrl, false, true);
     });
+
+let cachedVoices = [];
+function initVoices() {
+  try {
+    if (!("speechSynthesis" in window)) return;
+    cachedVoices = window.speechSynthesis.getVoices() || [];
+    window.speechSynthesis.onvoiceschanged = () => {
+      cachedVoices = window.speechSynthesis.getVoices() || [];
+    };
+  } catch (e) {}
+}
+initVoices();
+
+function pickEnglishVoice() {
+  const voices = (window.speechSynthesis && window.speechSynthesis.getVoices()) || cachedVoices || [];
+  if (voices.length) cachedVoices = voices;
+  const norm = (v) => String(v.lang || "").replace("_", "-").toLowerCase();
+  return (
+    voices.find((v) => norm(v) === "en-us") ||
+    voices.find((v) => norm(v).startsWith("en-")) ||
+    null
+  );
+}
+
+function speakText(text) {
+  try {
+    if (!("speechSynthesis" in window)) return;
+    const synth = window.speechSynthesis;
+    synth.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = "en-US";
+    utter.rate = 0.85;
+    utter.pitch = 1.0;
+    const voice = pickEnglishVoice();
+    if (voice) utter.voice = voice;
+    synth.speak(utter);
+  } catch (e) {
+    showToast("스피커 버튼을 한 번 더 눌러 주세요.");
+  }
+}
   </script>
 </body>
 </html>
