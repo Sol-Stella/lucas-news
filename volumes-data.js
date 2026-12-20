@@ -6,14 +6,14 @@ window.ALL_VOLUMES = [
     summary: "Kids vote on the Insect of the Year, from butterflies carrying pollen to ladybugs with spots.",
     title: "Which Insect Would You Pick?",
     words: [
-      { num: 1, word: "catch", role: "Thinker Word", meaning: "to get and hold a moving thing" },
-      { num: 2, word: "insect", role: "Thinker Word", meaning: "a small animal with six legs" },
-      { num: 3, word: "hurt", role: "Thinker Word", meaning: "to stop plants from growing well or make them sick" },
-      { num: 4, word: "pollen", role: "Thinker Word", meaning: "powder in flowers that helps make seeds" },
-      { num: 5, word: "spot", role: "Thinker Word", meaning: "a small dot" },
-      { num: 6, word: "butterfly", role: "Story Word", meaning: "an insect with big, bright wings" },
-      { num: 7, word: "ladybug", role: "Story Word", meaning: "a small beetle that helps plants" },
-      { num: 8, word: "flower", role: "Story Word", meaning: "the colorful part of a plant" }
+      { num: 1, word: "catch", role: "Thinker Word", pos: "verb", meaning: "to get and hold a moving thing", hint: "Opp: drop / let go" },
+      { num: 2, word: "insect", role: "Thinker Word", pos: "noun", meaning: "a small animal with six legs", hint: "Group: ant, bee, beetle" },
+      { num: 3, word: "hurt", role: "Thinker Word", pos: "verb", meaning: "to stop plants from growing well or make them sick", hint: "Opp: help / heal" },
+      { num: 4, word: "pollen", role: "Thinker Word", pos: "noun", meaning: "powder in flowers that helps make seeds", hint: "Also: carried by bees & butterflies" },
+      { num: 5, word: "spot", role: "Thinker Word", pos: "noun", meaning: "a small dot", hint: "Syn: dot / mark" },
+      { num: 6, word: "butterfly", role: "Story Word", pos: "noun", meaning: "an insect with big, bright wings", hint: "Also: visits flowers" },
+      { num: 7, word: "ladybug", role: "Story Word", pos: "noun", meaning: "a small beetle that helps plants", hint: "Also: eats plant bugs" },
+      { num: 8, word: "flower", role: "Story Word", pos: "noun", meaning: "the colorful part of a plant", hint: "Also: holds pollen" }
     ],
     quiz: [
       { id: "Q1", target: "catch", type: "Direct", context: "Some people like to <u>catch</u> bugs.", prompt: "What does <u>catch</u> mean?", choices: { A: "To get and hold a moving thing", B: "To paint a wall", C: "To hide under a bed", D: "To dig a hole" }, ans: "A", hint: "get and hold" },
@@ -31,10 +31,10 @@ window.ALL_VOLUMES = [
     ],
     retell: ["Kids pick Insect of the Year", "Butterflies move pollen", "Ladybugs eat plant bugs"],
     bonusWords: [
-      { id: "B1", word: "beetle", meaning: "hard-shelled insect" },
-      { id: "B2", word: "garden", meaning: "yard with plants" },
-      { id: "B3", word: "seed", meaning: "part that grows a plant" },
-      { id: "B4", word: "vote", meaning: "pick your choice" }
+      { id: "B1", word: "beetle", role: "Bonus", pos: "noun", meaning: "hard-shelled insect", hint: "Group: insect" },
+      { id: "B2", word: "garden", role: "Bonus", pos: "noun", meaning: "yard with plants", hint: "Also: outdoor space" },
+      { id: "B3", word: "seed", role: "Bonus", pos: "noun", meaning: "part that grows a plant", hint: "Also: planted in soil" },
+      { id: "B4", word: "vote", role: "Bonus", pos: "verb", meaning: "pick your choice", hint: "Syn: choose" }
     ],
     bonusQuiz: [
       { id: "B1", target: "beetle", type: "Bonus", context: "A <u>beetle</u> crawls on leaves.", prompt: "What is a <u>beetle</u>?", choices: { A: "A hard-shelled bug", B: "A cloud", C: "A spoon", D: "A shoe" }, ans: "A", hint: "insect" },
@@ -50,14 +50,14 @@ window.ALL_VOLUMES = [
     summary: "Workers found bad chemicals in some squishy toys and warn kids to check labels and tell adults.",
     title: "Which Toy Is Safer?",
     words: [
-      { num: 1, word: "squishy", role: "Thinker Word", meaning: "soft and easy to press" },
-      { num: 2, word: "chemical", role: "Thinker Word", meaning: "a material used to make things, like soap" },
-      { num: 3, word: "label", role: "Thinker Word", meaning: "a tag or sticker with information" },
-      { num: 4, word: "warning", role: "Thinker Word", meaning: "words or a sign that tell you about danger" },
-      { num: 5, word: "sticky", role: "Thinker Word", meaning: "like glue; hard to pull off" },
-      { num: 6, word: "safe", role: "Story Word", meaning: "not able to hurt you" },
-      { num: 7, word: "pack", role: "Story Word", meaning: "a box or bag holding things" },
-      { num: 8, word: "smell", role: "Story Word", meaning: "what you notice with your nose" }
+      { num: 1, word: "squishy", role: "Thinker Word", pos: "adj.", meaning: "soft and easy to press", hint: "Opp: hard / firm" },
+      { num: 2, word: "chemical", role: "Thinker Word", pos: "noun", meaning: "a material used to make things, like soap", hint: "Also: needs safety check" },
+      { num: 3, word: "label", role: "Thinker Word", pos: "noun", meaning: "a tag or sticker with information", hint: "Syn: tag" },
+      { num: 4, word: "warning", role: "Thinker Word", pos: "noun", meaning: "words or a sign that tell you about danger", hint: "Syn: alert" },
+      { num: 5, word: "sticky", role: "Thinker Word", pos: "adj.", meaning: "like glue; hard to pull off", hint: "Opp: dry / smooth" },
+      { num: 6, word: "safe", role: "Story Word", pos: "adj.", meaning: "not able to hurt you", hint: "Opp: dangerous" },
+      { num: 7, word: "pack", role: "Story Word", pos: "noun", meaning: "a box or bag holding things", hint: "Syn: package" },
+      { num: 8, word: "smell", role: "Story Word", pos: "noun", meaning: "what you notice with your nose", hint: "Syn: odor / scent" }
     ],
     quiz: [
       { id: "Q1", target: "squishy", type: "Direct", context: "Many kids like <u>squishy</u> toys.", prompt: "<u>Squishy</u> means ---.", choices: { A: "soft and easy to press", B: "hard like stone", C: "very loud", D: "freezing cold" }, ans: "A", hint: "press softly" },
@@ -75,10 +75,10 @@ window.ALL_VOLUMES = [
     ],
     retell: ["Bad chemicals in toys", "Check labels & warnings", "Stop and tell parents"],
     bonusWords: [
-      { id: "B1", word: "test", meaning: "check for safety" },
-      { id: "B2", word: "remove", meaning: "take out of store" },
-      { id: "B3", word: "alert", meaning: "warn people" },
-      { id: "B4", word: "adult", meaning: "grown-up helper" }
+      { id: "B1", word: "test", role: "Bonus", pos: "verb", meaning: "check for safety", hint: "Syn: check" },
+      { id: "B2", word: "remove", role: "Bonus", pos: "verb", meaning: "take out of store", hint: "Opp: keep / add" },
+      { id: "B3", word: "alert", role: "Bonus", pos: "noun", meaning: "warn people", hint: "Syn: notice" },
+      { id: "B4", word: "adult", role: "Bonus", pos: "noun", meaning: "grown-up helper", hint: "Opp: child" }
     ],
     bonusQuiz: [
       { id: "B1", target: "test", type: "Bonus", context: "Labs <u>test</u> toys.", prompt: "To <u>test</u> means to ---.", choices: { A: "check", B: "eat", C: "sleep", D: "throw" }, ans: "A", hint: "inspect" },
@@ -94,14 +94,14 @@ window.ALL_VOLUMES = [
     summary: "Elon Musk showed a Tesla flying car that lifts up and lands softly, though it cannot drive on roads yet.",
     title: "Will We Ride in a Flying Car?",
     words: [
-      { num: 1, word: "flying", role: "Thinker Word", meaning: "moving through the air" },
-      { num: 2, word: "land", role: "Thinker Word", meaning: "to come down from the air onto the ground" },
-      { num: 3, word: "invitation", role: "Thinker Word", meaning: "a message asking you to come or do something" },
-      { num: 4, word: "road", role: "Thinker Word", meaning: "where cars and buses go" },
-      { num: 5, word: "ride", role: "Thinker Word", meaning: "to go in a car or on a bus" },
-      { num: 6, word: "lift", role: "Story Word", meaning: "go up into the air" },
-      { num: 7, word: "softly", role: "Story Word", meaning: "gently with no hard bump" },
-      { num: 8, word: "family", role: "Story Word", meaning: "people who live and care together" }
+      { num: 1, word: "flying", role: "Thinker Word", pos: "adj.", meaning: "moving through the air", hint: "Opp: grounded" },
+      { num: 2, word: "land", role: "Thinker Word", pos: "verb", meaning: "to come down from the air onto the ground", hint: "Opp: take off" },
+      { num: 3, word: "invitation", role: "Thinker Word", pos: "noun", meaning: "a message asking you to come or do something", hint: "Also: RSVP / ask" },
+      { num: 4, word: "road", role: "Thinker Word", pos: "noun", meaning: "where cars and buses go", hint: "Syn: street" },
+      { num: 5, word: "ride", role: "Thinker Word", pos: "verb", meaning: "to go in a car or on a bus", hint: "Also: travel inside" },
+      { num: 6, word: "lift", role: "Story Word", pos: "verb", meaning: "go up into the air", hint: "Opp: lower / drop" },
+      { num: 7, word: "softly", role: "Story Word", pos: "adv.", meaning: "gently with no hard bump", hint: "Opp: harshly / loudly" },
+      { num: 8, word: "family", role: "Story Word", pos: "noun", meaning: "people who live and care together", hint: "Also: household" }
     ],
     quiz: [
       { id: "Q1", target: "flying", type: "Direct", context: "Tesla showed a <u>flying</u> car.", prompt: "<u>Flying</u> means ---.", choices: { A: "moving through the air", B: "sinking deep", C: "sleeping", D: "locking" }, ans: "A", hint: "in the sky" },
@@ -119,10 +119,10 @@ window.ALL_VOLUMES = [
     ],
     retell: ["Car lifted in air", "Can't drive roads yet", "Plan for 2028"],
     bonusWords: [
-      { id: "B1", word: "hover", meaning: "stay in the air" },
-      { id: "B2", word: "future", meaning: "time ahead" },
-      { id: "B3", word: "pilot", meaning: "person who flies" },
-      { id: "B4", word: "range", meaning: "distance it goes" }
+      { id: "B1", word: "hover", role: "Bonus", pos: "verb", meaning: "stay in the air", hint: "Syn: float" },
+      { id: "B2", word: "future", role: "Bonus", pos: "noun", meaning: "time ahead", hint: "Opp: past" },
+      { id: "B3", word: "pilot", role: "Bonus", pos: "noun", meaning: "person who flies", hint: "Also: aircraft driver" },
+      { id: "B4", word: "range", role: "Bonus", pos: "noun", meaning: "distance it goes", hint: "Also: travel limit" }
     ],
     bonusQuiz: [
       { id: "B1", target: "hover", type: "Bonus", context: "The car can <u>hover</u>.", prompt: "<u>Hover</u> means ---.", choices: { A: "float in air", B: "dig mud", C: "sleep", D: "bake" }, ans: "A", hint: "stay up" },
@@ -138,14 +138,14 @@ window.ALL_VOLUMES = [
     summary: "A shark named Bukangi swam into a canal in Busan and had trouble finding the sea.",
     title: "Why Was Bukangi in a Canal?",
     words: [
-      { num: 1, word: "light", role: "Thinker Word", meaning: "what helps us see" },
-      { num: 2, word: "noise", role: "Thinker Word", meaning: "a loud sound" },
-      { num: 3, word: "get lost", role: "Thinker Word", meaning: "not know the way" },
-      { num: 4, word: "canal", role: "Thinker Word", meaning: "a water path made by people" },
-      { num: 5, word: "stuck", role: "Thinker Word", meaning: "not able to get out" },
-      { num: 6, word: "shark", role: "Story Word", meaning: "a large fish that swims in the sea" },
-      { num: 7, word: "boat", role: "Story Word", meaning: "a craft that floats on water" },
-      { num: 8, word: "net", role: "Story Word", meaning: "woven rope used to catch or guide" }
+      { num: 1, word: "light", role: "Thinker Word", pos: "noun", meaning: "what helps us see", hint: "Opp: dark" },
+      { num: 2, word: "noise", role: "Thinker Word", pos: "noun", meaning: "a loud sound", hint: "Opp: quiet / silence" },
+      { num: 3, word: "get lost", role: "Thinker Word", pos: "verb phrase", meaning: "not know the way", hint: "Opp: find the way" },
+      { num: 4, word: "canal", role: "Thinker Word", pos: "noun", meaning: "a water path made by people", hint: "Also: connects to sea" },
+      { num: 5, word: "stuck", role: "Thinker Word", pos: "adj.", meaning: "not able to get out", hint: "Syn: trapped" },
+      { num: 6, word: "shark", role: "Story Word", pos: "noun", meaning: "a large fish that swims in the sea", hint: "Group: sea animal" },
+      { num: 7, word: "boat", role: "Story Word", pos: "noun", meaning: "a craft that floats on water", hint: "Group: water vehicle" },
+      { num: 8, word: "net", role: "Story Word", pos: "noun", meaning: "woven rope used to catch or guide", hint: "Also: rescue gear" }
     ],
     quiz: [
       { id: "Q1", target: "light", type: "Direct", context: "Bright <u>lights</u> shone on water.", prompt: "What is <u>light</u>?", choices: { A: "What helps us see", B: "A warm hat", C: "A dry leaf", D: "A chair" }, ans: "A", hint: "brightness" },
@@ -163,10 +163,10 @@ window.ALL_VOLUMES = [
     ],
     retell: ["Shark entered Busan canal", "Stuck inside waterway", "Boats & net tried to help"],
     bonusWords: [
-      { id: "B1", word: "rescue", meaning: "save from trouble" },
-      { id: "B2", word: "harbor", meaning: "sheltered water" },
-      { id: "B3", word: "current", meaning: "moving water" },
-      { id: "B4", word: "ocean", meaning: "huge salt sea" }
+      { id: "B1", word: "rescue", role: "Bonus", pos: "verb", meaning: "save from trouble", hint: "Syn: save" },
+      { id: "B2", word: "harbor", role: "Bonus", pos: "noun", meaning: "sheltered water", hint: "Also: near shore" },
+      { id: "B3", word: "current", role: "Bonus", pos: "noun", meaning: "moving water", hint: "Also: flow" },
+      { id: "B4", word: "ocean", role: "Bonus", pos: "noun", meaning: "huge salt sea", hint: "Syn: sea" }
     ],
     bonusQuiz: [
       { id: "B1", target: "rescue", type: "Bonus", context: "Workers <u>rescue</u> animals.", prompt: "<u>Rescue</u> means ---.", choices: { A: "save", B: "paint", C: "drop", D: "ignore" }, ans: "A", hint: "help out" },
@@ -182,14 +182,14 @@ window.ALL_VOLUMES = [
     summary: "Rebecca won a prize for a sun-powered blanket idea that helps people stay warm outside.",
     title: "Who Can Rebecca's Blanket Help?",
     words: [
-      { num: 1, word: "blanket", role: "Thinker Word", meaning: "a soft cover that keeps you warm" },
-      { num: 2, word: "power", role: "Thinker Word", meaning: "energy that makes things work" },
-      { num: 3, word: "prize", role: "Thinker Word", meaning: "something you get for winning a contest" },
-      { num: 4, word: "heat", role: "Thinker Word", meaning: "to make something warm or hot" },
-      { num: 5, word: "wrap", role: "Thinker Word", meaning: "to put something around a person or thing" },
-      { num: 6, word: "sun", role: "Story Word", meaning: "the bright star that gives light and warmth" },
-      { num: 7, word: "idea", role: "Story Word", meaning: "a new thought or plan" },
-      { num: 8, word: "team", role: "Story Word", meaning: "a group working together" }
+      { num: 1, word: "blanket", role: "Thinker Word", pos: "noun", meaning: "a soft cover that keeps you warm", hint: "Also: bedding" },
+      { num: 2, word: "power", role: "Thinker Word", pos: "noun", meaning: "energy that makes things work", hint: "Syn: energy" },
+      { num: 3, word: "prize", role: "Thinker Word", pos: "noun", meaning: "something you get for winning a contest", hint: "Syn: award" },
+      { num: 4, word: "heat", role: "Thinker Word", pos: "verb", meaning: "to make something warm or hot", hint: "Opp: cool / freeze" },
+      { num: 5, word: "wrap", role: "Thinker Word", pos: "verb", meaning: "to put something around a person or thing", hint: "Also: cover" },
+      { num: 6, word: "sun", role: "Story Word", pos: "noun", meaning: "the bright star that gives light and warmth", hint: "Also: solar source" },
+      { num: 7, word: "idea", role: "Story Word", pos: "noun", meaning: "a new thought or plan", hint: "Syn: plan" },
+      { num: 8, word: "team", role: "Story Word", pos: "noun", meaning: "a group working together", hint: "Syn: crew" }
     ],
     quiz: [
       { id: "Q1", target: "blanket", type: "Direct", context: "A <u>blanket</u> keeps people warm.", prompt: "What is a <u>blanket</u>?", choices: { A: "A soft cover", B: "A pair of shoes", C: "A spoon", D: "A window" }, ans: "A", hint: "cozy cover" },
@@ -207,10 +207,10 @@ window.ALL_VOLUMES = [
     ],
     retell: ["People cold outside", "Sun powers blanket", "Won UK prize & built"],
     bonusWords: [
-      { id: "B1", word: "solar", meaning: "from the sun" },
-      { id: "B2", word: "invent", meaning: "make something new" },
-      { id: "B3", word: "shelter", meaning: "safe place to stay" },
-      { id: "B4", word: "award", meaning: "special prize" }
+      { id: "B1", word: "solar", role: "Bonus", pos: "adj.", meaning: "from the sun", hint: "Also: solar panel" },
+      { id: "B2", word: "invent", role: "Bonus", pos: "verb", meaning: "make something new", hint: "Syn: create" },
+      { id: "B3", word: "shelter", role: "Bonus", pos: "noun", meaning: "safe place to stay", hint: "Also: protection" },
+      { id: "B4", word: "award", role: "Bonus", pos: "noun", meaning: "special prize", hint: "Syn: prize" }
     ],
     bonusQuiz: [
       { id: "B1", target: "solar", type: "Bonus", context: "<u>Solar</u> energy.", prompt: "<u>Solar</u> means ---.", choices: { A: "from the sun", B: "from ice", C: "from sand", D: "from wood" }, ans: "A", hint: "sunlight" },
@@ -226,14 +226,14 @@ window.ALL_VOLUMES = [
     summary: "More people buy used gifts like books, toys, and sweaters to save money and keep items out of the trash.",
     title: "Would You Buy a Used Gift?",
     words: [
-      { num: 1, word: "used", role: "Thinker Word", meaning: "had by someone before" },
-      { num: 2, word: "gift", role: "Thinker Word", meaning: "something you give to someone" },
-      { num: 3, word: "sweater", role: "Thinker Word", meaning: "a warm top you wear" },
-      { num: 4, word: "cost", role: "Thinker Word", meaning: "to be a certain price" },
-      { num: 5, word: "trash", role: "Thinker Word", meaning: "things people throw away" },
-      { num: 6, word: "save", role: "Story Word", meaning: "keep money for later" },
-      { num: 7, word: "shop", role: "Story Word", meaning: "a place to buy things" },
-      { num: 8, word: "again", role: "Story Word", meaning: "one more time" }
+      { num: 1, word: "used", role: "Thinker Word", pos: "adj.", meaning: "had by someone before", hint: "Opp: brand-new" },
+      { num: 2, word: "gift", role: "Thinker Word", pos: "noun", meaning: "something you give to someone", hint: "Syn: present" },
+      { num: 3, word: "sweater", role: "Thinker Word", pos: "noun", meaning: "a warm top you wear", hint: "Group: clothing" },
+      { num: 4, word: "cost", role: "Thinker Word", pos: "verb", meaning: "to be a certain price", hint: "Also: price" },
+      { num: 5, word: "trash", role: "Thinker Word", pos: "noun", meaning: "things people throw away", hint: "Syn: garbage" },
+      { num: 6, word: "save", role: "Story Word", pos: "verb", meaning: "keep money for later", hint: "Opp: spend" },
+      { num: 7, word: "shop", role: "Story Word", pos: "noun", meaning: "a place to buy things", hint: "Syn: store" },
+      { num: 8, word: "again", role: "Story Word", pos: "adv.", meaning: "one more time", hint: "Also: reuse" }
     ],
     quiz: [
       { id: "Q1", target: "used", type: "Direct", context: "A <u>used</u> toy had another owner.", prompt: "<u>Used</u> means ---.", choices: { A: "had by someone before", B: "brand new", C: "invisible", D: "frozen" }, ans: "A", hint: "second-hand" },
@@ -251,10 +251,10 @@ window.ALL_VOLUMES = [
     ],
     retell: ["Used gifts in UK", "Cost less & save money", "Less trash in bins"],
     bonusWords: [
-      { id: "B1", word: "reuse", meaning: "use once more" },
-      { id: "B2", word: "budget", meaning: "money plan" },
-      { id: "B3", word: "donate", meaning: "give to help" },
-      { id: "B4", word: "secondhand", meaning: "used before" }
+      { id: "B1", word: "reuse", role: "Bonus", pos: "verb", meaning: "use once more", hint: "Also: recycle" },
+      { id: "B2", word: "budget", role: "Bonus", pos: "noun", meaning: "money plan", hint: "Also: spending limit" },
+      { id: "B3", word: "donate", role: "Bonus", pos: "verb", meaning: "give to help", hint: "Also: charity" },
+      { id: "B4", word: "secondhand", role: "Bonus", pos: "adj.", meaning: "used before", hint: "Syn: used" }
     ],
     bonusQuiz: [
       { id: "B1", target: "reuse", type: "Bonus", context: "<u>Reuse</u> old boxes.", prompt: "<u>Reuse</u> means ---.", choices: { A: "use again", B: "break", C: "hide", D: "freeze" }, ans: "A", hint: "again" },
@@ -270,14 +270,14 @@ window.ALL_VOLUMES = [
     summary: "Six-year-old Lian in China practices every day and set a world record with a puzzle cube.",
     title: "Can a Kid Have a World Record?",
     words: [
-      { num: 1, word: "side", role: "Thinker Word", meaning: "one flat part of a cube" },
-      { num: 2, word: "grown-up", role: "Thinker Word", meaning: "a person who is not a child" },
-      { num: 3, word: "cube", role: "Thinker Word", meaning: "a toy with six sides" },
-      { num: 4, word: "practice", role: "Thinker Word", meaning: "to do something again and again to get better" },
-      { num: 5, word: "record", role: "Thinker Word", meaning: "the best time or score ever made" },
-      { num: 6, word: "color", role: "Story Word", meaning: "red, blue, yellow, or green" },
-      { num: 7, word: "fast", role: "Story Word", meaning: "taking very little time" },
-      { num: 8, word: "turn", role: "Story Word", meaning: "spin or twist around" }
+      { num: 1, word: "side", role: "Thinker Word", pos: "noun", meaning: "one flat part of a cube", hint: "Also: 6 sides on cube" },
+      { num: 2, word: "grown-up", role: "Thinker Word", pos: "noun", meaning: "a person who is not a child", hint: "Opp: child / kid" },
+      { num: 3, word: "cube", role: "Thinker Word", pos: "noun", meaning: "a toy with six sides", hint: "Group: 3D shape" },
+      { num: 4, word: "practice", role: "Thinker Word", pos: "verb", meaning: "to do something again and again to get better", hint: "Also: train" },
+      { num: 5, word: "record", role: "Thinker Word", pos: "noun", meaning: "the best time or score ever made", hint: "Also: top mark" },
+      { num: 6, word: "color", role: "Story Word", pos: "noun", meaning: "red, blue, yellow, or green", hint: "Also: shade" },
+      { num: 7, word: "fast", role: "Story Word", pos: "adj.", meaning: "taking very little time", hint: "Opp: slow" },
+      { num: 8, word: "turn", role: "Story Word", pos: "verb", meaning: "spin or twist around", hint: "Syn: twist" }
     ],
     quiz: [
       { id: "Q1", target: "side", type: "Direct", context: "Turn the <u>sides</u> of the cube.", prompt: "What is a <u>side</u>?", choices: { A: "One flat part", B: "A loud song", C: "A soup spoon", D: "A raindrop" }, ans: "A", hint: "face of cube" },
@@ -295,10 +295,10 @@ window.ALL_VOLUMES = [
     ],
     retell: ["Lian in China at age 6", "Daily cube practice", "Set a new record"],
     bonusWords: [
-      { id: "B1", word: "focus", meaning: "pay close attention" },
-      { id: "B2", word: "pattern", meaning: "matching order" },
-      { id: "B3", word: "timer", meaning: "clock for speed" },
-      { id: "B4", word: "champion", meaning: "top winner" }
+      { id: "B1", word: "focus", role: "Bonus", pos: "verb", meaning: "pay close attention", hint: "Syn: concentrate" },
+      { id: "B2", word: "pattern", role: "Bonus", pos: "noun", meaning: "matching order", hint: "Also: design" },
+      { id: "B3", word: "timer", role: "Bonus", pos: "noun", meaning: "clock for speed", hint: "Also: counts seconds" },
+      { id: "B4", word: "champion", role: "Bonus", pos: "noun", meaning: "top winner", hint: "Syn: winner" }
     ],
     bonusQuiz: [
       { id: "B1", target: "focus", type: "Bonus", context: "<u>Focus</u> on the cube.", prompt: "<u>Focus</u> means ---.", choices: { A: "pay attention", B: "run away", C: "sleep", D: "drop" }, ans: "A", hint: "concentrate" },
@@ -314,14 +314,14 @@ window.ALL_VOLUMES = [
     summary: "Robots in China took part in games and helpers are being trained to make beds, fold clothes, and assist at malls.",
     title: "What Will Robots Do?",
     words: [
-      { num: 1, word: "fold", role: "Thinker Word", meaning: "to bend something over itself" },
-      { num: 2, word: "took part", role: "Thinker Word", meaning: "joined in a game or activity" },
-      { num: 3, word: "better", role: "Thinker Word", meaning: "able to do more than before" },
-      { num: 4, word: "mall", role: "Thinker Word", meaning: "a place with many stores" },
-      { num: 5, word: "clothes", role: "Thinker Word", meaning: "things you wear, like shirts and pants" },
-      { num: 6, word: "robot", role: "Story Word", meaning: "a machine that can move and help" },
-      { num: 7, word: "bed", role: "Story Word", meaning: "place to sleep" },
-      { num: 8, word: "fall", role: "Story Word", meaning: "drop down to the ground" }
+      { num: 1, word: "fold", role: "Thinker Word", pos: "verb", meaning: "to bend something over itself", hint: "Opp: unfold" },
+      { num: 2, word: "took part", role: "Thinker Word", pos: "verb phrase", meaning: "joined in a game or activity", hint: "Syn: joined" },
+      { num: 3, word: "better", role: "Thinker Word", pos: "adj.", meaning: "able to do more than before", hint: "Opp: worse" },
+      { num: 4, word: "mall", role: "Thinker Word", pos: "noun", meaning: "a place with many stores", hint: "Also: shopping center" },
+      { num: 5, word: "clothes", role: "Thinker Word", pos: "noun", meaning: "things you wear, like shirts and pants", hint: "Group: outfits" },
+      { num: 6, word: "robot", role: "Story Word", pos: "noun", meaning: "a machine that can move and help", hint: "Also: automated helper" },
+      { num: 7, word: "bed", role: "Story Word", pos: "noun", meaning: "place to sleep", hint: "Also: bedroom chore" },
+      { num: 8, word: "fall", role: "Story Word", pos: "verb", meaning: "drop down to the ground", hint: "Opp: stand / rise" }
     ],
     quiz: [
       { id: "Q1", target: "fold", type: "Direct", context: "Robots try to <u>fold</u> clothes.", prompt: "To <u>fold</u> means ---.", choices: { A: "bend over itself", B: "freeze", C: "bark", D: "fly" }, ans: "A", hint: "neat stack" },
@@ -339,10 +339,10 @@ window.ALL_VOLUMES = [
     ],
     retell: ["Robots in China games", "Some fall, people improve them", "Beds, clothes, mall helpers"],
     bonusWords: [
-      { id: "B1", word: "chore", meaning: "everyday job" },
-      { id: "B2", word: "balance", meaning: "stay steady" },
-      { id: "B3", word: "sensor", meaning: "detects things" },
-      { id: "B4", word: "helper", meaning: "one who assists" }
+      { id: "B1", word: "chore", role: "Bonus", pos: "noun", meaning: "everyday job", hint: "Also: housework" },
+      { id: "B2", word: "balance", role: "Bonus", pos: "noun", meaning: "stay steady", hint: "Opp: wobble / fall" },
+      { id: "B3", word: "sensor", role: "Bonus", pos: "noun", meaning: "detects things", hint: "Also: robot part" },
+      { id: "B4", word: "helper", role: "Bonus", pos: "noun", meaning: "one who assists", hint: "Syn: assistant" }
     ],
     bonusQuiz: [
       { id: "B1", target: "chore", type: "Bonus", context: "Folding is a <u>chore</u>.", prompt: "A <u>chore</u> is ---.", choices: { A: "daily task", B: "a toy", C: "a hat", D: "a fruit" }, ans: "A", hint: "job" },
@@ -358,14 +358,14 @@ window.ALL_VOLUMES = [
     summary: "Pokemon Pop-Tarts boxes for the 30th birthday cost under $5 in stores, but some ask over $100 online.",
     title: "Why Do Pop-Tarts Cost So Much?",
     words: [
-      { num: 1, word: "treat", role: "Thinker Word", meaning: "a special food you enjoy" },
-      { num: 2, word: "picture", role: "Thinker Word", meaning: "a drawing or photo of someone or something" },
-      { num: 3, word: "birthday", role: "Thinker Word", meaning: "the day each year when you get one year older" },
-      { num: 4, word: "fan", role: "Thinker Word", meaning: "someone who likes something a lot" },
-      { num: 5, word: "pay", role: "Thinker Word", meaning: "to give money for something you buy" },
-      { num: 6, word: "box", role: "Story Word", meaning: "a container with flat sides" },
-      { num: 7, word: "store", role: "Story Word", meaning: "a shop where people buy" },
-      { num: 8, word: "sell", role: "Story Word", meaning: "give for money" }
+      { num: 1, word: "treat", role: "Thinker Word", pos: "noun", meaning: "a special food you enjoy", hint: "Also: snack" },
+      { num: 2, word: "picture", role: "Thinker Word", pos: "noun", meaning: "a drawing or photo of someone or something", hint: "Syn: image" },
+      { num: 3, word: "birthday", role: "Thinker Word", pos: "noun", meaning: "the day each year when you get one year older", hint: "Also: anniversary" },
+      { num: 4, word: "fan", role: "Thinker Word", pos: "noun", meaning: "someone who likes something a lot", hint: "Also: supporter" },
+      { num: 5, word: "pay", role: "Thinker Word", pos: "verb", meaning: "to give money for something you buy", hint: "Also: checkout" },
+      { num: 6, word: "box", role: "Story Word", pos: "noun", meaning: "a container with flat sides", hint: "Also: carton" },
+      { num: 7, word: "store", role: "Story Word", pos: "noun", meaning: "a shop where people buy", hint: "Syn: shop" },
+      { num: 8, word: "sell", role: "Story Word", pos: "verb", meaning: "give for money", hint: "Opp: buy" }
     ],
     quiz: [
       { id: "Q1", target: "treat", type: "Direct", context: "Pop-Tarts are a sweet <u>treat</u>.", prompt: "A <u>treat</u> is ---.", choices: { A: "special food to enjoy", B: "a hammer", C: "a cloud", D: "a sock" }, ans: "A", hint: "snack" },
@@ -383,10 +383,10 @@ window.ALL_VOLUMES = [
     ],
     retell: ["30th birthday Pop-Tarts", "Under $5 in stores", "Over $100 online"],
     bonusWords: [
-      { id: "B1", word: "price", meaning: "cost of an item" },
-      { id: "B2", word: "collect", meaning: "gather special things" },
-      { id: "B3", word: "rare", meaning: "hard to find" },
-      { id: "B4", word: "demand", meaning: "wanting a lot" }
+      { id: "B1", word: "price", role: "Bonus", pos: "noun", meaning: "cost of an item", hint: "Also: dollars" },
+      { id: "B2", word: "collect", role: "Bonus", pos: "verb", meaning: "gather special things", hint: "Also: set" },
+      { id: "B3", word: "rare", role: "Bonus", pos: "adj.", meaning: "hard to find", hint: "Opp: common" },
+      { id: "B4", word: "demand", role: "Bonus", pos: "noun", meaning: "wanting a lot", hint: "Also: popularity" }
     ],
     bonusQuiz: [
       { id: "B1", target: "price", type: "Bonus", context: "Check the <u>price</u> tag.", prompt: "<u>Price</u> is ---.", choices: { A: "cost", B: "color", C: "smell", D: "weight" }, ans: "A", hint: "dollars" },
@@ -402,14 +402,14 @@ window.ALL_VOLUMES = [
     summary: "At Goblin Club, kids build an electric car together from parts, learn about brakes, and try engineering.",
     title: "Can Kids Build a Car?",
     words: [
-      { num: 1, word: "electric", role: "Thinker Word", meaning: "using electricity to work" },
-      { num: 2, word: "kit", role: "Thinker Word", meaning: "a set of parts for making something" },
-      { num: 3, word: "brake", role: "Thinker Word", meaning: "a part that helps a car slow down or stop" },
-      { num: 4, word: "parts", role: "Thinker Word", meaning: "things used to make something" },
-      { num: 5, word: "engineer", role: "Thinker Word", meaning: "a person who designs and builds things" },
-      { num: 6, word: "team", role: "Story Word", meaning: "group working together" },
-      { num: 7, word: "drive", role: "Story Word", meaning: "steer and move a car" },
-      { num: 8, word: "ready", role: "Story Word", meaning: "prepared to start" }
+      { num: 1, word: "electric", role: "Thinker Word", pos: "adj.", meaning: "using electricity to work", hint: "Also: battery/plug" },
+      { num: 2, word: "kit", role: "Thinker Word", pos: "noun", meaning: "a set of parts for making something", hint: "Also: build box" },
+      { num: 3, word: "brake", role: "Thinker Word", pos: "noun", meaning: "a part that helps a car slow down or stop", hint: "Opp: gas pedal" },
+      { num: 4, word: "parts", role: "Thinker Word", pos: "noun", meaning: "things used to make something", hint: "Syn: pieces" },
+      { num: 5, word: "engineer", role: "Thinker Word", pos: "noun", meaning: "a person who designs and builds things", hint: "Also: builder" },
+      { num: 6, word: "team", role: "Story Word", pos: "noun", meaning: "group working together", hint: "Syn: group" },
+      { num: 7, word: "drive", role: "Story Word", pos: "verb", meaning: "steer and move a car", hint: "Also: track" },
+      { num: 8, word: "ready", role: "Story Word", pos: "adj.", meaning: "prepared to start", hint: "Syn: set" }
     ],
     quiz: [
       { id: "Q1", target: "electric", type: "Direct", context: "Kids make an <u>electric</u> car.", prompt: "<u>Electric</u> means ---.", choices: { A: "using electricity", B: "made of soup", C: "invisible", D: "sleeping" }, ans: "A", hint: "power plug" },
@@ -427,10 +427,10 @@ window.ALL_VOLUMES = [
     ],
     retell: ["Get car kit & parts", "Build together as team", "Test brakes & drive"],
     bonusWords: [
-      { id: "B1", word: "wheel", meaning: "round rolling part" },
-      { id: "B2", word: "design", meaning: "plan how to make" },
-      { id: "B3", word: "test", meaning: "try to check" },
-      { id: "B4", word: "safety", meaning: "staying unharmed" }
+      { id: "B1", word: "wheel", role: "Bonus", pos: "noun", meaning: "round rolling part", hint: "Also: tire" },
+      { id: "B2", word: "design", role: "Bonus", pos: "verb", meaning: "plan how to make", hint: "Also: blueprint" },
+      { id: "B3", word: "test", role: "Bonus", pos: "verb", meaning: "try to check", hint: "Syn: trial" },
+      { id: "B4", word: "safety", role: "Bonus", pos: "noun", meaning: "staying unharmed", hint: "Opp: danger" }
     ],
     bonusQuiz: [
       { id: "B1", target: "wheel", type: "Bonus", context: "Four <u>wheels</u> roll.", prompt: "A <u>wheel</u> is ---.", choices: { A: "round rolling part", B: "a hat", C: "a book", D: "a cloud" }, ans: "A", hint: "tire frame" },
@@ -446,14 +446,14 @@ window.ALL_VOLUMES = [
     summary: "Arabella shapes tiny rainbow cakes and cherry pies using modelling clay, a needle, and a toothbrush.",
     title: "Which Tiny Food Would You Make?",
     words: [
-      { num: 1, word: "dollhouse", role: "Thinker Word", meaning: "a small toy house for dolls" },
-      { num: 2, word: "tiny", role: "Thinker Word", meaning: "very small" },
-      { num: 3, word: "real", role: "Thinker Word", meaning: "not fake or made up" },
-      { num: 4, word: "toothbrush", role: "Thinker Word", meaning: "a small brush used to clean teeth" },
-      { num: 5, word: "sprinkles", role: "Thinker Word", meaning: "tiny pieces of candy used to decorate food" },
-      { num: 6, word: "videos", role: "Story Word", meaning: "moving pictures you can watch on a screen" },
-      { num: 7, word: "rainbow", role: "Story Word", meaning: "a band of bright colors in the sky" },
-      { num: 8, word: "different", role: "Story Word", meaning: "not the same" }
+      { num: 1, word: "dollhouse", role: "Thinker Word", pos: "noun", meaning: "a small toy house for dolls", hint: "Also: mini home" },
+      { num: 2, word: "tiny", role: "Thinker Word", pos: "adj.", meaning: "very small", hint: "Opp: huge / giant" },
+      { num: 3, word: "real", role: "Thinker Word", pos: "adj.", meaning: "not fake or made up", hint: "Opp: fake / pretend" },
+      { num: 4, word: "toothbrush", role: "Thinker Word", pos: "noun", meaning: "a small brush used to clean teeth", hint: "Also: texture tool" },
+      { num: 5, word: "sprinkles", role: "Thinker Word", pos: "noun", meaning: "tiny pieces of candy used to decorate food", hint: "Also: cake topping" },
+      { num: 6, word: "videos", role: "Story Word", pos: "noun", meaning: "moving pictures you can watch on a screen", hint: "Also: clips" },
+      { num: 7, word: "rainbow", role: "Story Word", pos: "noun", meaning: "a band of bright colors in the sky", hint: "Also: colorful arc" },
+      { num: 8, word: "different", role: "Story Word", pos: "adj.", meaning: "not the same", hint: "Opp: same / alike" }
     ],
     quiz: [
       { id: "Q1", target: "dollhouse", type: "Paraphrase", context: "When Arabella was little, she played with her mom's <u>dollhouse</u>.", prompt: "What is a <u>dollhouse</u>?", choices: { A: "A small toy house made for dolls", B: "A big oven in a bakery", C: "A real castle with tall gates", D: "A backpack for school books" }, ans: "A", hint: "a small toy house for dolls" },
@@ -471,10 +471,10 @@ window.ALL_VOLUMES = [
     ],
     retell: ["Played with mom's dollhouse", "Made a tiny rainbow cake first", "Used a toothbrush for real texture"],
     bonusWords: [
-      { id: "B1", word: "miniature", meaning: "very small copy" },
-      { id: "B2", word: "clay", meaning: "soft stuff shaped by hand" },
-      { id: "B3", word: "bake", meaning: "cook in a hot oven" },
-      { id: "B4", word: "hobby", meaning: "fun free-time activity" }
+      { id: "B1", word: "miniature", role: "Bonus", pos: "adj.", meaning: "very small copy", hint: "Syn: tiny" },
+      { id: "B2", word: "clay", role: "Bonus", pos: "noun", meaning: "soft stuff shaped by hand", hint: "Also: craft material" },
+      { id: "B3", word: "bake", role: "Bonus", pos: "verb", meaning: "cook in a hot oven", hint: "Also: oven heat" },
+      { id: "B4", word: "hobby", role: "Bonus", pos: "noun", meaning: "fun free-time activity", hint: "Also: pastime" }
     ],
     bonusQuiz: [
       { id: "B1", target: "miniature", skill: "Synonym", type: "Bonus", context: "She shapes <u>miniature</u> pies.", prompt: "Another word for <u>miniature</u>?", choices: { A: "Heavy", B: "Giant", C: "Noisy", D: "Tiny" }, ans: "D", hint: "very small" },
@@ -490,14 +490,14 @@ window.ALL_VOLUMES = [
     summary: "Ancient Egyptian treasures from Ramesses II visited London, including coffins and animal mummies.",
     title: "Which Treasure Would You See?",
     words: [
-      { num: 1, word: "writing", role: "Thinker Word", meaning: "words written down" },
-      { num: 2, word: "coffin", role: "Thinker Word", meaning: "a box for a body from long ago" },
-      { num: 3, word: "temple", role: "Thinker Word", meaning: "a special building for worship" },
-      { num: 4, word: "treasures", role: "Thinker Word", meaning: "special things worth a lot" },
-      { num: 5, word: "mummy", role: "Thinker Word", meaning: "an old body kept safe for a long time" },
-      { num: 6, word: "king", role: "Story Word", meaning: "a leader who rules a country" },
-      { num: 7, word: "paint", role: "Story Word", meaning: "color put on a wall or picture" },
-      { num: 8, word: "inside", role: "Story Word", meaning: "in the inner part of something" }
+      { num: 1, word: "writing", role: "Thinker Word", pos: "noun", meaning: "words written down", hint: "Also: hieroglyphs" },
+      { num: 2, word: "coffin", role: "Thinker Word", pos: "noun", meaning: "a box for a body from long ago", hint: "Also: tomb box" },
+      { num: 3, word: "temple", role: "Thinker Word", pos: "noun", meaning: "a special building for worship", hint: "Also: historic site" },
+      { num: 4, word: "treasures", role: "Thinker Word", pos: "noun", meaning: "special things worth a lot", hint: "Also: museum items" },
+      { num: 5, word: "mummy", role: "Thinker Word", pos: "noun", meaning: "an old body kept safe for a long time", hint: "Also: ancient Egypt" },
+      { num: 6, word: "king", role: "Story Word", pos: "noun", meaning: "a leader who rules a country", hint: "Syn: ruler" },
+      { num: 7, word: "paint", role: "Story Word", pos: "noun", meaning: "color put on a wall or picture", hint: "Also: pigment" },
+      { num: 8, word: "inside", role: "Story Word", pos: "prep.", meaning: "in the inner part of something", hint: "Opp: outside" }
     ],
     quiz: [
       { id: "Q1", target: "writing", type: "Direct", context: "Old <u>writing</u> tells his story.", prompt: "What is <u>writing</u>?", choices: { A: "Stone gate", B: "Gold crown", C: "Words written down", D: "Frogs" }, ans: "C", hint: "words written down" },
@@ -515,10 +515,10 @@ window.ALL_VOLUMES = [
     ],
     retell: ["Ramesses II ruled Egypt", "Writing & paint tell stories", "Animal mummies shown in UK"],
     bonusWords: [
-      { id: "B1", word: "ancient", meaning: "very, very old" },
-      { id: "B2", word: "pharaoh", meaning: "king of ancient Egypt" },
-      { id: "B3", word: "statue", meaning: "stone or wood figure" },
-      { id: "B4", word: "discovery", meaning: "finding something new" }
+      { id: "B1", word: "ancient", role: "Bonus", pos: "adj.", meaning: "very, very old", hint: "Opp: modern / new" },
+      { id: "B2", word: "pharaoh", role: "Bonus", pos: "noun", meaning: "king of ancient Egypt", hint: "Also: royal ruler" },
+      { id: "B3", word: "statue", role: "Bonus", pos: "noun", meaning: "stone or wood figure", hint: "Also: sculpture" },
+      { id: "B4", word: "discovery", role: "Bonus", pos: "noun", meaning: "finding something new", hint: "Also: find" }
     ],
     bonusQuiz: [
       { id: "B1", target: "ancient", skill: "Synonym", type: "Bonus", context: "<u>Ancient</u> Egypt.", prompt: "Another word for <u>ancient</u>?", choices: { A: "New", B: "Very, very old", C: "Squishy", D: "Snowy" }, ans: "B", hint: "very old" },
@@ -534,14 +534,14 @@ window.ALL_VOLUMES = [
     summary: "Safety tests in Australia checked 24 online toys and found button-battery and fire risks.",
     title: "Are All Toys Safe?",
     words: [
-      { num: 1, word: "catch fire", role: "Thinker Word", meaning: "to start to burn" },
-      { num: 2, word: "covers", role: "Thinker Word", meaning: "pieces that go over something" },
-      { num: 3, word: "battery", role: "Thinker Word", meaning: "something that gives power to a toy" },
-      { num: 4, word: "mouth", role: "Thinker Word", meaning: "the part of your face you eat with" },
-      { num: 5, word: "warning", role: "Thinker Word", meaning: "words that tell you about danger" },
-      { num: 6, word: "safe", role: "Story Word", meaning: "not able to hurt you" },
-      { num: 7, word: "easily", role: "Story Word", meaning: "without having to try hard" },
-      { num: 8, word: "hurt", role: "Story Word", meaning: "to cause pain or harm" }
+      { num: 1, word: "catch fire", role: "Thinker Word", pos: "verb phrase", meaning: "to start to burn", hint: "Also: flames" },
+      { num: 2, word: "covers", role: "Thinker Word", pos: "noun", meaning: "pieces that go over something", hint: "Also: lids" },
+      { num: 3, word: "battery", role: "Thinker Word", pos: "noun", meaning: "something that gives power to a toy", hint: "Also: power cell" },
+      { num: 4, word: "mouth", role: "Thinker Word", pos: "noun", meaning: "the part of your face you eat with", hint: "Also: swallowing risk" },
+      { num: 5, word: "warning", role: "Thinker Word", pos: "noun", meaning: "words that tell you about danger", hint: "Syn: alert" },
+      { num: 6, word: "safe", role: "Story Word", pos: "adj.", meaning: "not able to hurt you", hint: "Opp: unsafe / dangerous" },
+      { num: 7, word: "easily", role: "Story Word", pos: "adv.", meaning: "without having to try hard", hint: "Opp: with trouble" },
+      { num: 8, word: "hurt", role: "Story Word", pos: "verb", meaning: "to cause pain or harm", hint: "Syn: harm" }
     ],
     quiz: [
       { id: "Q1", target: "catch fire", type: "Paraphrase", context: "Could <u>catch fire</u>.", prompt: "<u>Catch fire</u> means ---.", choices: { A: "snow", B: "fly", C: "swim", D: "start burning with flames" }, ans: "D", hint: "flames" },
@@ -559,10 +559,10 @@ window.ALL_VOLUMES = [
     ],
     retell: ["Unsafe toys in Australia", "Fire & battery risks", "Warnings & sales stopped"],
     bonusWords: [
-      { id: "B1", word: "flammable", meaning: "easy to catch fire" },
-      { id: "B2", word: "swallow", meaning: "let go down throat" },
-      { id: "B3", word: "burn", meaning: "hurt with heat/fire" },
-      { id: "B4", word: "tool", meaning: "helper to open/fix" }
+      { id: "B1", word: "flammable", role: "Bonus", pos: "adj.", meaning: "easy to catch fire", hint: "Also: fire risk" },
+      { id: "B2", word: "swallow", role: "Bonus", pos: "verb", meaning: "let go down throat", hint: "Also: choking hazard" },
+      { id: "B3", word: "burn", role: "Bonus", pos: "verb", meaning: "hurt with heat/fire", hint: "Also: heat injury" },
+      { id: "B4", word: "tool", role: "Bonus", pos: "noun", meaning: "helper to open/fix", hint: "Also: screwdriver" }
     ],
     bonusQuiz: [
       { id: "B1", target: "flammable", skill: "Paraphrase", type: "Bonus", context: "<u>Flammable</u> stuffing.", prompt: "<u>Flammable</u> means ---.", choices: { A: "glass", B: "wet", C: "can catch fire easily", D: "sweet" }, ans: "C", hint: "catches fire" },
@@ -578,14 +578,14 @@ window.ALL_VOLUMES = [
     summary: "Aaryan Shukla added 100 four-digit numbers in his head in 30.9 seconds.",
     title: "Can a Kid Add all 100 numbers in His Head?",
     words: [
-      { num: 1, word: "calculator", role: "Thinker Word", meaning: "a machine that helps do math" },
-      { num: 2, word: "screen", role: "Thinker Word", meaning: "shows pictures or numbers" },
-      { num: 3, word: "numbers", role: "Thinker Word", meaning: "what we use to count" },
-      { num: 4, word: "seconds", role: "Thinker Word", meaning: "very short units of time" },
-      { num: 5, word: "finished", role: "Thinker Word", meaning: "done with something" },
-      { num: 6, word: "add", role: "Story Word", meaning: "put numbers together for a total" },
-      { num: 7, word: "head", role: "Story Word", meaning: "where your brain thinks" },
-      { num: 8, word: "fastest", role: "Story Word", meaning: "taking less time than all others" }
+      { num: 1, word: "calculator", role: "Thinker Word", pos: "noun", meaning: "a machine that helps do math", hint: "Also: math device" },
+      { num: 2, word: "screen", role: "Thinker Word", pos: "noun", meaning: "shows pictures or numbers", hint: "Also: display" },
+      { num: 3, word: "numbers", role: "Thinker Word", pos: "noun", meaning: "what we use to count", hint: "Also: digits" },
+      { num: 4, word: "seconds", role: "Thinker Word", pos: "noun", meaning: "very short units of time", hint: "Also: part of minute" },
+      { num: 5, word: "finished", role: "Thinker Word", pos: "adj.", meaning: "done with something", hint: "Opp: started / unfinished" },
+      { num: 6, word: "add", role: "Story Word", pos: "verb", meaning: "put numbers together for a total", hint: "Opp: subtract" },
+      { num: 7, word: "head", role: "Story Word", pos: "noun", meaning: "where your brain thinks", hint: "Also: mental math" },
+      { num: 8, word: "fastest", role: "Story Word", pos: "adj.", meaning: "taking less time than all others", hint: "Opp: slowest" }
     ],
     quiz: [
       { id: "Q1", target: "calculator", type: "Direct", context: "Human <u>calculator</u>.", prompt: "What is a <u>calculator</u>?", choices: { A: "Bus", B: "Clock", C: "Machine that helps do math", D: "Notebook" }, ans: "C", hint: "math machine" },
@@ -603,10 +603,10 @@ window.ALL_VOLUMES = [
     ],
     retell: ["Aaryan in Dubai", "100 numbers on screen", "Finished in 30.9s"],
     bonusWords: [
-      { id: "B1", word: "mental", meaning: "in your mind" },
-      { id: "B2", word: "champion", meaning: "best winner" },
-      { id: "B3", word: "attempt", meaning: "a try" },
-      { id: "B4", word: "speed", meaning: "how fast" }
+      { id: "B1", word: "mental", role: "Bonus", pos: "adj.", meaning: "in your mind", hint: "Also: no calculator" },
+      { id: "B2", word: "champion", role: "Bonus", pos: "noun", meaning: "best winner", hint: "Syn: winner" },
+      { id: "B3", word: "attempt", role: "Bonus", pos: "noun", meaning: "a try", hint: "Syn: try" },
+      { id: "B4", word: "speed", role: "Bonus", pos: "noun", meaning: "how fast", hint: "Also: pace" }
     ],
     bonusQuiz: [
       { id: "B1", target: "mental", skill: "Paraphrase", type: "Bonus", context: "<u>Mental</u> math.", prompt: "<u>Mental</u> means ---.", choices: { A: "Done in your mind", B: "Wall", C: "Ball", D: "Metal" }, ans: "A", hint: "mind" },
@@ -622,14 +622,14 @@ window.ALL_VOLUMES = [
     summary: "Robot AV Howard joins class with a camera and flashing head so Howard can learn.",
     title: "How Can Howard Be in Class?",
     words: [
-      { num: 1, word: "sick", role: "Thinker Word", meaning: "not feeling well" },
-      { num: 2, word: "hospital", role: "Thinker Word", meaning: "place where sick people get care" },
-      { num: 3, word: "camera", role: "Thinker Word", meaning: "tool that takes pictures or video" },
-      { num: 4, word: "flashes", role: "Thinker Word", meaning: "lights up again and again" },
-      { num: 5, word: "learn", role: "Thinker Word", meaning: "find out something new" },
-      { num: 6, word: "robot", role: "Story Word", meaning: "helper machine that can move" },
-      { num: 7, word: "computer", role: "Story Word", meaning: "machine with a screen" },
-      { num: 8, word: "carry", role: "Story Word", meaning: "hold and move to another place" }
+      { num: 1, word: "sick", role: "Thinker Word", pos: "adj.", meaning: "not feeling well", hint: "Opp: healthy" },
+      { num: 2, word: "hospital", role: "Thinker Word", pos: "noun", meaning: "place where sick people get care", hint: "Also: clinic" },
+      { num: 3, word: "camera", role: "Thinker Word", pos: "noun", meaning: "tool that takes pictures or video", hint: "Also: lens" },
+      { num: 4, word: "flashes", role: "Thinker Word", pos: "verb", meaning: "lights up again and again", hint: "Also: blinks" },
+      { num: 5, word: "learn", role: "Thinker Word", pos: "verb", meaning: "find out something new", hint: "Also: study" },
+      { num: 6, word: "robot", role: "Story Word", pos: "noun", meaning: "helper machine that can move", hint: "Also: AV robot" },
+      { num: 7, word: "computer", role: "Story Word", pos: "noun", meaning: "machine with a screen", hint: "Also: laptop" },
+      { num: 8, word: "carry", role: "Story Word", pos: "verb", meaning: "hold and move to another place", hint: "Also: lift & walk" }
     ],
     quiz: [
       { id: "Q1", target: "sick", type: "Paraphrase", context: "Howard is <u>sick</u>.", prompt: "<u>Sick</u> means ---.", choices: { A: "jumping", B: "not feeling well", C: "running", D: "eating" }, ans: "B", hint: "unwell" },
@@ -647,10 +647,10 @@ window.ALL_VOLUMES = [
     ],
     retell: ["Howard was sick", "Robot camera showed class", "Friends carried robot"],
     bonusWords: [
-      { id: "B1", word: "illness", meaning: "sickness" },
-      { id: "B2", word: "laptop", meaning: "portable computer" },
-      { id: "B3", word: "notify", meaning: "tell someone" },
-      { id: "B4", word: "corridor", meaning: "school hall" }
+      { id: "B1", word: "illness", role: "Bonus", pos: "noun", meaning: "sickness", hint: "Syn: sickness" },
+      { id: "B2", word: "laptop", role: "Bonus", pos: "noun", meaning: "portable computer", hint: "Also: notebook PC" },
+      { id: "B3", word: "notify", role: "Bonus", pos: "verb", meaning: "tell someone", hint: "Syn: inform" },
+      { id: "B4", word: "corridor", role: "Bonus", pos: "noun", meaning: "school hall", hint: "Syn: hallway" }
     ],
     bonusQuiz: [
       { id: "B1", target: "illness", skill: "Synonym", type: "Bonus", context: "An <u>illness</u>.", prompt: "<u>Illness</u> means ---.", choices: { A: "holiday", B: "tie", C: "game", D: "sickness" }, ans: "D", hint: "sickness" },
