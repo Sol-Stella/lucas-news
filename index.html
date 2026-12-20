@@ -69,15 +69,17 @@
   </div>
 
   <script>
-    const DEFAULT_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwt8hPqkCS_fSVRLfyYeMICGjPsUnCLiHjyLZyQ6WVsj7l4IbVQeggGtu-ERPczSyDG/exec";
+    const DEFAULT_WEBHOOK_URL = "hhttps://script.google.com/macros/s/AKfycbwt8hPqkCS_fSVRLfyYeMICGjPsUnCLiHjyLZyQ6WVsj7l4IbVQeggGtu-ERPczSyDG/exec";
     const WEBHOOK_KEY = "lm_news_webhook_url_v1";
     const QUEUE_KEY = "lm_news_pending_queue_v1";
     const STORAGE_KEY = "lucas_minjae_news_reader_v1";
     const SYNC_KEY = "lucas_minjae_sheet_last_sync_v1";
     const RESET_TS_KEY = "lucas_minjae_local_reset_v1";
     const PARENT_PIN_KEY = "lm_parent_pin_v1";
-    const DEFAULT_PARENT_PIN = "7777";
+    const DEFAULT_PARENT_PIN = "1234";
     const BATCH_SIZE = 5;
+
+    const SPEAKER_SVG = `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>`;
 
     const VOLUMES = Array.isArray(window.ALL_VOLUMES) && window.ALL_VOLUMES.length ? window.ALL_VOLUMES : [];
 
@@ -136,6 +138,50 @@
     function getWordStatus(vs, bucket, word) {
       if (!vs || !vs.wordStatus) return null;
       return vs.wordStatus[wordKey(bucket, word)] ?? vs.wordStatus[word] ?? null;
+    }
+
+    // iOS Safari-safe Web Speech API (US English TTS)
+    let cachedVoices = [];
+    function initVoices() {
+      try {
+        if (!("speechSynthesis" in window)) return;
+        cachedVoices = window.speechSynthesis.getVoices() || [];
+        window.speechSynthesis.onvoiceschanged = () => {
+          cachedVoices = window.speechSynthesis.getVoices() || [];
+        };
+      } catch (e) {}
+    }
+    initVoices();
+
+    function pickEnglishVoice() {
+      const voices = (window.speechSynthesis && window.speechSynthesis.getVoices()) || cachedVoices || [];
+      if (voices.length) cachedVoices = voices;
+      const norm = (v) => String(v.lang || "").replace("_", "-").toLowerCase();
+      return (
+        voices.find((v) => norm(v) === "en-us") ||
+        voices.find((v) => norm(v).startsWith("en-")) ||
+        null
+      );
+    }
+
+    function speakText(text) {
+      try {
+        if (!("speechSynthesis" in window)) {
+          showToast("Audio is not available on this browser.");
+          return;
+        }
+        const synth = window.speechSynthesis;
+        synth.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "en-US";
+        utter.rate = 0.85;
+        utter.pitch = 1.0;
+        const voice = pickEnglishVoice();
+        if (voice) utter.voice = voice;
+        synth.speak(utter);
+      } catch (e) {
+        showToast("스피커 버튼을 한 번 더 눌러 주세요.");
+      }
     }
 
     function enqueueLog(entry) {
@@ -220,14 +266,6 @@
         if (showMsg) showToast("시트 불러오기에 실패했습니다.");
       }
       return false;
-    }
-
-    function speakText(text) {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = "en-US"; u.rate = 0.85;
-      window.speechSynthesis.speak(u);
     }
 
     function volumeStars(volId) {
@@ -336,7 +374,7 @@
                 <span class="text-xs font-extrabold text-[var(--accent-deep)]">#${item.label}${item.pos ? ` · ${item.pos}` : ""}</span>
                 <div class="text-2xl font-black">${item.word}</div>
               </div>
-              <button type="button" data-speak="${item.word}" aria-label="Hear ${item.word}" class="touch-btn w-12 h-12 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent-deep)] flex items-center justify-center shrink-0">${SPEAKER_SVG}</button>
+              <button type="button" data-speak="${item.word}" aria-label="Hear ${item.word}" class="touch-btn w-12 h-12 rounded-2xl bg-[var(--accent-soft)] hover:bg-sky-100 text-[var(--accent-deep)] flex items-center justify-center shrink-0 border" style="border-color:var(--accent-border)">${SPEAKER_SVG}</button>
             </div>
             <p class="text-slate-700 bg-slate-50 rounded-2xl p-3">${item.meaning}</p>
             ${item.hint ? `<p class="text-xs font-bold text-[var(--accent-deep)] px-1">${item.hint}</p>` : ""}
@@ -519,50 +557,11 @@
     });
 
     window.addEventListener("load", () => {
+      initVoices();
       render();
       flushQueue();
       pullQuizLogsFromSheet(webhookUrl, false, true);
     });
-
-let cachedVoices = [];
-function initVoices() {
-  try {
-    if (!("speechSynthesis" in window)) return;
-    cachedVoices = window.speechSynthesis.getVoices() || [];
-    window.speechSynthesis.onvoiceschanged = () => {
-      cachedVoices = window.speechSynthesis.getVoices() || [];
-    };
-  } catch (e) {}
-}
-initVoices();
-
-function pickEnglishVoice() {
-  const voices = (window.speechSynthesis && window.speechSynthesis.getVoices()) || cachedVoices || [];
-  if (voices.length) cachedVoices = voices;
-  const norm = (v) => String(v.lang || "").replace("_", "-").toLowerCase();
-  return (
-    voices.find((v) => norm(v) === "en-us") ||
-    voices.find((v) => norm(v).startsWith("en-")) ||
-    null
-  );
-}
-
-function speakText(text) {
-  try {
-    if (!("speechSynthesis" in window)) return;
-    const synth = window.speechSynthesis;
-    synth.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = "en-US";
-    utter.rate = 0.85;
-    utter.pitch = 1.0;
-    const voice = pickEnglishVoice();
-    if (voice) utter.voice = voice;
-    synth.speak(utter);
-  } catch (e) {
-    showToast("스피커 버튼을 한 번 더 눌러 주세요.");
-  }
-}
   </script>
 </body>
 </html>
