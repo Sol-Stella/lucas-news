@@ -1,4 +1,4 @@
 window.APP_CONFIG = {
-  webhookUrl: "https://script.google.com/macros/library/d/12BnGnnDsGq0TfhgTxCGTLUqZT--FCk2uMaViYjbcwt7HmhM3GXNCZ0OC/2",
+  webhookUrl: "https://script.google.com/macros/s/AKfycbwt8hPqkCS_fSVRLfyYeMICGjPsUnCLiHjyLZyQ6WVsj7l4IbVQeggGtu-ERPczSyDG/exec",
   parentPin: "7777"
 };
