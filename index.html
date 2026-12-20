@@ -12,73 +12,26 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f0f9ff;
-      --surface: #ffffff;
-      --ink: #0f172a;
-      --muted: #475569;
-      --accent: #0284c7;
-      --accent-soft: #e0f2fe;
-      --accent-border: #7dd3fc;
-      --accent-deep: #0369a1;
-      --badge-bg: #bae6fd;
+      --bg: #f0f9ff; --surface: #ffffff; --ink: #0f172a; --muted: #475569;
+      --accent: #0284c7; --accent-soft: #e0f2fe; --accent-border: #7dd3fc; --accent-deep: #0369a1;
     }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-      background-color: var(--bg);
-      color: var(--ink);
-      -webkit-tap-highlight-color: transparent;
-      -webkit-touch-callout: none;
-      margin: 0;
-      padding: 0;
-      overflow-x: hidden;
+      background-color: var(--bg); color: var(--ink);
+      -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none;
+      margin: 0; padding: 0; overflow-x: hidden;
     }
-    .theme-sky { --bg: #f0f9ff; --accent: #0284c7; --accent-soft: #e0f2fe; --accent-border: #7dd3fc; --accent-deep: #0369a1; --badge-bg: #bae6fd; }
-    .theme-peach { --bg: #fff7ed; --accent: #ea580c; --accent-soft: #ffedd5; --accent-border: #fdba74; --accent-deep: #c2410c; --badge-bg: #fed7aa; }
-    .theme-mint { --bg: #ecfdf5; --accent: #059669; --accent-soft: #d1fae5; --accent-border: #6ee7b7; --accent-deep: #047857; --badge-bg: #a7f3d0; }
-    .theme-lavender { --bg: #f5f3ff; --accent: #7c3aed; --accent-soft: #ede9fe; --accent-border: #c4b5fd; --accent-deep: #6d28d9; --badge-bg: #ddd6fe; }
-
-    .touch-btn {
-      min-height: 48px;
-      touch-action: manipulation;
-      user-select: none;
-      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-    }
+    .theme-sky { --bg: #f0f9ff; --accent: #0284c7; --accent-soft: #e0f2fe; --accent-border: #7dd3fc; --accent-deep: #0369a1; }
+    .theme-peach { --bg: #fff7ed; --accent: #ea580c; --accent-soft: #ffedd5; --accent-border: #fdba74; --accent-deep: #c2410c; }
+    .theme-mint { --bg: #ecfdf5; --accent: #059669; --accent-soft: #d1fae5; --accent-border: #6ee7b7; --accent-deep: #047857; }
+    .theme-lavender { --bg: #f5f3ff; --accent: #7c3aed; --accent-soft: #ede9fe; --accent-border: #c4b5fd; --accent-deep: #6d28d9; }
+    .touch-btn { min-height: 48px; touch-action: manipulation; user-select: none; transition: transform 0.12s ease; }
     .touch-btn:active { transform: scale(0.98); }
-    .quiz-text u {
-      text-decoration: underline;
-      text-decoration-thickness: 3px;
-      text-underline-offset: 4px;
-      text-decoration-color: var(--accent);
-      font-weight: 800;
-      color: var(--accent-deep);
-    }
-    .choice-dimmed {
-      opacity: 0.48;
-      background-color: #f1f5f9 !important;
-      border-color: #cbd5e1 !important;
-      pointer-events: none;
-    }
-    .choice-correct {
-      background-color: #fef3c7 !important;
-      border-color: #f59e0b !important;
-      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.22);
-    }
-    .video-frame-wrap {
-      position: relative;
-      width: 100%;
-      padding-bottom: 56.25%;
-      height: 0;
-      overflow: hidden;
-      border-radius: 1.25rem;
-      background: #0f172a;
-    }
-    .video-frame-wrap iframe {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      border: 0;
-    }
+    .quiz-text u { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; text-decoration-color: var(--accent); font-weight: 800; color: var(--accent-deep); }
+    .choice-dimmed { opacity: 0.48; background-color: #f1f5f9 !important; border-color: #cbd5e1 !important; pointer-events: none; }
+    .choice-correct { background-color: #fef3c7 !important; border-color: #f59e0b !important; box-shadow: 0 6px 18px rgba(245, 158, 11, 0.22); }
+    .video-frame-wrap { position: relative; width: 100%; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 1.25rem; background: #0f172a; }
+    .video-frame-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
@@ -86,14 +39,14 @@
 <body class="theme-sky min-h-screen antialiased">
   <div id="app" class="min-h-screen flex flex-col"></div>
 
-  <div id="parent-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="parent-modal-title">
+  <div id="parent-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
     <div class="bg-white w-full max-w-3xl max-h-[90vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-slate-200">
       <div class="flex items-center justify-between px-6 py-4 bg-slate-50 border-b border-slate-200">
         <div>
-          <h2 id="parent-modal-title" class="text-xl font-extrabold text-slate-900">어머님용 학습 기록장 &amp; Google Sheets 웹훅</h2>
-          <p class="text-sm text-slate-500 mt-0.5">Lucas_Minjae_Quiz_Log 자동 전송 · 오프라인 대기 큐 · CSV 백업</p>
+          <h2 class="text-xl font-extrabold text-slate-900">어머님용 학습 기록장 &amp; Google Sheets 웹훅</h2>
+          <p class="text-sm text-slate-500 mt-0.5">Lucas_Minjae_Quiz_Log 자동 전송 · 시트 동기화 · CSV 백업</p>
         </div>
-        <button id="close-parent-btn" type="button" class="touch-btn px-4 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-base">닫기</button>
+        <button id="close-parent-btn" type="button" class="touch-btn px-4 rounded-2xl bg-slate-200 text-slate-800 font-bold text-base">닫기</button>
       </div>
       <div id="parent-modal-body" class="p-6 overflow-y-auto space-y-6"></div>
     </div>
@@ -102,7 +55,7 @@
   <div id="reset-confirm-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
     <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl p-6 border border-slate-200 text-center space-y-4">
       <h3 class="text-lg font-extrabold text-slate-900">모든 진도를 초기화할까요?</h3>
-      <p class="text-sm text-slate-600 leading-relaxed">이 기기의 localStorage에 저장된 별, 단어 체크, 리텔링, 대기 큐가 삭제됩니다.</p>
+      <p class="text-sm text-slate-600 leading-relaxed">이 기기의 localStorage에 저장된 별, 단어 체크, 대기 큐가 삭제됩니다.</p>
       <div class="flex gap-3 pt-2">
         <button id="cancel-reset-btn" type="button" class="touch-btn flex-1 rounded-2xl bg-slate-100 text-slate-800 font-bold">취소</button>
         <button id="confirm-reset-btn" type="button" class="touch-btn flex-1 rounded-2xl bg-amber-500 text-white font-bold">초기화하기</button>
@@ -115,11 +68,12 @@
   </div>
 
   <script>
-    // Replace with deployed Google Apps Script Web App URL for Lucas_Minjae_Quiz_Log
     const DEFAULT_WEBHOOK_URL = "https://script.google.com/macros/s/REPLACE_WITH_YOUR_DEPLOYMENT_ID/exec";
     const WEBHOOK_KEY = "lm_news_webhook_url_v1";
     const QUEUE_KEY = "lm_news_pending_queue_v1";
     const STORAGE_KEY = "lucas_minjae_news_reader_v1";
+    const SYNC_KEY = "lucas_minjae_sheet_last_sync_v1";
+    const RESET_TS_KEY = "lucas_minjae_local_reset_v1";
 
     const VOLUMES = [
       {
@@ -152,7 +106,6 @@
           { id: "Q9", skill: "Key Detail", type: "News Check", context: "", prompt: "What was the very first tiny food Arabella made?", choices: { A: "A cheese pizza", B: "A bowl of soup", C: "A rainbow cake", D: "A red apple pie" }, ans: "C", hint: "A colorful cake." },
           { id: "Q10", skill: "Cause & Effect", type: "News Check", context: "", prompt: "Why does Arabella use a toothbrush on tiny cherry pies?", choices: { A: "To make the pies look real", B: "To brush seeds", C: "To eat fast", D: "To wash hands" }, ans: "A", hint: "Texture marks on crust." }
         ],
-        retell: ["Played with mom's dollhouse", "Made a tiny rainbow cake first", "Used a toothbrush for real texture"],
         bonusWords: [
           { id: "B1", word: "miniature", meaning: "very small copy" },
           { id: "B2", word: "clay", meaning: "soft stuff shaped by hand" },
@@ -196,7 +149,6 @@
           { id: "Q9", skill: "Key Detail", type: "News Check", context: "", prompt: "Which two animal mummies are in the story?", choices: { A: "Dog & horse", B: "Lion & bird", C: "Frog & fish", D: "Cat & crocodile" }, ans: "D", hint: "Cat and crocodile." },
           { id: "Q10", skill: "Main Idea", type: "News Check", context: "", prompt: "What is this news story mostly about?", choices: { A: "Sand houses", B: "Old Egyptian treasures in the UK", C: "Pet care", D: "Bedroom walls" }, ans: "B", hint: "Ramesses II treasures." }
         ],
-        retell: ["Ramesses II ruled Egypt", "Writing & paint tell stories", "Animal mummies shown in UK"],
         bonusWords: [
           { id: "B1", word: "ancient", meaning: "very, very old" },
           { id: "B2", word: "pharaoh", meaning: "king of ancient Egypt" },
@@ -240,7 +192,6 @@
           { id: "Q9", skill: "Key Detail", type: "News Check", context: "", prompt: "What did shops do for unsafe toys?", choices: { A: "Stopped selling them", B: "Gave free", C: "Painted green", D: "Hid them" }, ans: "A", hint: "Removed from sale." },
           { id: "Q10", skill: "Cause & Effect", type: "News Check", context: "", prompt: "Why are tiny batteries dangerous?", choices: { A: "Too heavy", B: "Sleepy", C: "Kids could put them in mouth and get hurt", D: "Melt" }, ans: "C", hint: "Swallowing risk." }
         ],
-        retell: ["Unsafe toys in Australia", "Fire & battery risks", "Warnings & sales stopped"],
         bonusWords: [
           { id: "B1", word: "flammable", meaning: "easy to catch fire" },
           { id: "B2", word: "swallow", meaning: "let go down throat" },
@@ -284,7 +235,6 @@
           { id: "Q9", skill: "Key Detail", type: "News Check", context: "", prompt: "How long did Aaryan take?", choices: { A: "14 min", B: "30.9 seconds", C: "65.1 sec", D: "100 min" }, ans: "B", hint: "30.9s" },
           { id: "Q10", skill: "Cause & Effect", type: "News Check", context: "", prompt: "Why is he a human calculator?", choices: { A: "Builds them", B: "10 tools", C: "Counts to 10", D: "Adds big numbers fast in his mind" }, ans: "D", hint: "Mental math." }
         ],
-        retell: ["Aaryan in Dubai", "100 numbers on screen", "Finished in 30.9s"],
         bonusWords: [
           { id: "B1", word: "mental", meaning: "in your mind" },
           { id: "B2", word: "champion", meaning: "best winner" },
@@ -328,7 +278,6 @@
           { id: "Q9", skill: "Cause & Effect", type: "News Check", context: "", prompt: "Why does the robot's head flash?", choices: { A: "Battery empty", B: "Lunch", C: "Howard wants to talk to the teacher", D: "Too cold" }, ans: "C", hint: "Raising hand." },
           { id: "Q10", skill: "Main Idea", type: "News Check", context: "", prompt: "Main idea?", choices: { A: "Robot helps sick boy join class", B: "Toy kit", C: "Painting", D: "Playgrounds" }, ans: "A", hint: "AV Howard." }
         ],
-        retell: ["Howard was sick", "Robot camera showed class", "Friends carried robot"],
         bonusWords: [
           { id: "B1", word: "illness", meaning: "sickness" },
           { id: "B2", word: "laptop", meaning: "portable computer" },
@@ -347,7 +296,7 @@
     function createEmptyState() {
       const volumes = {};
       VOLUMES.forEach(v => {
-        volumes[v.id] = { wordStatus: {}, quizAnswers: {}, newsAnswers: {}, bonusAnswers: {}, retell: ["","",""], retellDone: false, currentQuizIdx: 0 };
+        volumes[v.id] = { wordStatus: {}, quizAnswers: {}, newsAnswers: {}, bonusAnswers: {} };
       });
       return { selectedVolId: null, activeTab: "words", volumes };
     }
@@ -377,18 +326,19 @@
     function isWebhookConfigured(url) {
       return typeof url === "string" && url.startsWith("https://script.google.com/macros/s/") && !url.includes("REPLACE_WITH_YOUR_DEPLOYMENT_ID");
     }
+
     function enqueueLog(entry) {
       queue.push(entry);
       saveQueue();
       flushQueue();
     }
+
     async function flushQueue() {
       if (!queue.length || !isWebhookConfigured(webhookUrl)) return;
       const batch = queue.slice();
       try {
         await fetch(webhookUrl, {
-          method: "POST",
-          mode: "no-cors",
+          method: "POST", mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(batch)
         });
@@ -397,18 +347,80 @@
       } catch (err) { console.warn("Queue deferred:", err); }
     }
 
+    function normalizeVolId(volStr) {
+      const m = String(volStr || "").match(/(\d+)/);
+      return m ? "vol" + Number(m[1]) : "";
+    }
+
+    function pickBucket(qNum, typeStr) {
+      const q = String(qNum || "").toUpperCase();
+      const t = String(typeStr || "");
+      if (q.startsWith("B") || t.includes("Bonus") || t.includes("Video Check")) return "bonusAnswers";
+      if (q === "Q9" || q === "Q10" || t.includes("News Check")) return "newsAnswers";
+      return "quizAnswers";
+    }
+
+    function mergeLogsIntoState(logs) {
+      if (!Array.isArray(logs) || !logs.length) return false;
+      let changed = false;
+      logs.forEach((row) => {
+        const volId = normalizeVolId(row.Vol || row.vol);
+        const qNum = String(row.Question || row.question || "").trim();
+        if (!volId || !qNum || !state.volumes[volId] || qNum === "TEST") return;
+        const bucket = pickBucket(qNum, row.Type || row.type);
+        const vs = state.volumes[volId];
+        const existing = vs[bucket][qNum];
+        const retries = Number(row.Retries ?? row.retries ?? 0);
+        const firstTry = String(row.FirstTryCorrect ?? row.firstTryCorrect).toUpperCase() === "TRUE";
+        const chosen = String(row.ChosenAnswer ?? row.chosenAnswer ?? "");
+        if (!existing || !existing.solved) {
+          vs[bucket][qNum] = {
+            solved: true,
+            firstTryCorrect: existing && existing.firstTryCorrect !== null ? existing.firstTryCorrect : firstTry,
+            wrongChoices: existing?.wrongChoices || [],
+            attempts: Math.max(existing?.attempts || 0, retries + 1),
+            type: row.Type || row.type || "Direct",
+            chosenAnswer: chosen
+          };
+          changed = true;
+        }
+      });
+      if (changed) { saveState(); render(); }
+      return changed;
+    }
+
+    async function pullQuizLogsFromSheet(url, showMsg) {
+      const targetUrl = url || webhookUrl;
+      if (!isWebhookConfigured(targetUrl)) return false;
+      try {
+        const sep = targetUrl.includes("?") ? "&" : "?";
+        const res = await fetch(`${targetUrl}${sep}limit=1000`, { redirect: "follow" });
+        if (!res.ok) return false;
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.logs)) {
+          const changed = mergeLogsIntoState(data.logs);
+          localStorage.setItem(SYNC_KEY, new Date().toISOString());
+          if (showMsg) showToast(changed ? "시트 기록을 불러왔습니다." : "최신 상태입니다.");
+          return true;
+        }
+      } catch (e) {
+        console.warn("Sheet pull skipped:", e);
+        if (showMsg) showToast("시트 불러오기에 실패했습니다.");
+      }
+      return false;
+    }
+
     function speakText(text) {
       if (!("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = "en-US";
-      u.rate = 0.85;
+      u.lang = "en-US"; u.rate = 0.85;
       window.speechSynthesis.speak(u);
     }
 
     function volumeStars(volId) {
       const vs = state.volumes[volId];
-      return ["quizAnswers","newsAnswers","bonusAnswers"].reduce((sum, k) =>
+      return ["quizAnswers", "newsAnswers", "bonusAnswers"].reduce((sum, k) =>
         sum + Object.values(vs[k] || {}).filter(x => x && x.solved).length, 0);
     }
 
@@ -426,25 +438,17 @@
       rec.attempts += 1;
       const isRight = chosenKey === qObj.ans;
       if (rec.firstTryCorrect === null) rec.firstTryCorrect = isRight;
-      if (isRight) {
-        rec.solved = true;
-      } else if (!rec.wrongChoices.includes(chosenKey)) {
-        rec.wrongChoices.push(chosenKey);
-      }
+      if (isRight) rec.solved = true;
+      else if (!rec.wrongChoices.includes(chosenKey)) rec.wrongChoices.push(chosenKey);
       vs[bucket][qObj.id] = rec;
       saveState();
 
       const vol = VOLUMES.find(v => v.id === volId);
       enqueueLog({
-        timestamp: new Date().toISOString(),
-        vol: vol ? vol.volLabel : volId,
-        question: qObj.id,
-        word: qObj.target || qObj.skill || "",
-        type: qObj.type,
-        firstTryCorrect: rec.firstTryCorrect,
-        retries: Math.max(0, rec.attempts - 1),
-        chosenAnswer: chosenKey,
-        correctAnswer: qObj.ans,
+        timestamp: new Date().toISOString(), vol: vol ? vol.volLabel : volId,
+        question: qObj.id, word: qObj.target || qObj.skill || "", type: qObj.type,
+        firstTryCorrect: rec.firstTryCorrect, retries: Math.max(0, rec.attempts - 1),
+        chosenAnswer: chosenKey, correctAnswer: qObj.ans,
         durationSec: Math.max(1, Math.round((Date.now() - qStartTime) / 1000))
       });
       render();
@@ -590,28 +594,38 @@
 
     function openParentModal() {
       const body = document.getElementById("parent-modal-body");
+      const lastSync = localStorage.getItem(SYNC_KEY) || "없음";
       body.innerHTML = `
         <div class="space-y-2">
           <label class="block font-extrabold text-sm text-slate-800">Apps Script 웹 앱 URL (Lucas_Minjae_Quiz_Log)</label>
           <input id="webhook-url-input" type="url" value="${webhookUrl.replace(/"/g, "&quot;")}" class="w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm" placeholder="https://script.google.com/macros/s/.../exec" />
           <div class="flex flex-wrap gap-2 pt-1">
             <button id="save-webhook-btn" type="button" class="touch-btn px-4 rounded-2xl bg-sky-600 text-white font-bold text-sm">URL 저장 &amp; 동기화</button>
+            <button id="pull-sheet-btn" type="button" class="touch-btn px-4 rounded-2xl bg-indigo-600 text-white font-bold text-sm">시트 기록 불러오기</button>
             <button id="test-webhook-btn" type="button" class="touch-btn px-4 rounded-2xl bg-slate-100 text-slate-800 font-bold text-sm">테스트 행 전송</button>
             <button id="export-csv-btn" type="button" class="touch-btn px-4 rounded-2xl bg-emerald-600 text-white font-bold text-sm">CSV 백업</button>
             <button id="open-reset-btn" type="button" class="touch-btn px-4 rounded-2xl bg-amber-100 text-amber-900 font-bold text-sm">진도 초기화</button>
           </div>
-          <p class="text-xs text-slate-500">대기 중 큐: <strong>${queue.length}</strong>건 · 상태: <strong>${isWebhookConfigured(webhookUrl) ? "연결됨" : "Placeholder (배포 후 교체 필요)"}</strong></p>
+          <p class="text-xs text-slate-500">대기 중 큐: <strong>${queue.length}</strong>건 · 마지막 시트 동기화: <strong>${lastSync}</strong> · 상태: <strong>${isWebhookConfigured(webhookUrl) ? "연결됨" : "Placeholder (배포 후 교체 필요)"}</strong></p>
         </div>
         <div class="rounded-2xl border border-slate-200 divide-y">
           ${VOLUMES.map(v => `<div class="px-4 py-3 flex justify-between text-sm"><strong>${v.volLabel} · ${v.title}</strong><span>★ ${volumeStars(v.id)} / 14</span></div>`).join("")}
         </div>`;
       const m = document.getElementById("parent-modal");
       m.classList.remove("hidden"); m.classList.add("flex");
-      document.getElementById("save-webhook-btn").addEventListener("click", () => {
+
+      document.getElementById("save-webhook-btn").addEventListener("click", async () => {
         webhookUrl = document.getElementById("webhook-url-input").value.trim();
         localStorage.setItem(WEBHOOK_KEY, webhookUrl);
-        flushQueue();
+        await flushQueue();
+        await pullQuizLogsFromSheet(webhookUrl, false);
         showToast("웹훅 URL이 저장되었습니다.");
+        openParentModal();
+      });
+      document.getElementById("pull-sheet-btn").addEventListener("click", async () => {
+        webhookUrl = document.getElementById("webhook-url-input").value.trim();
+        localStorage.setItem(WEBHOOK_KEY, webhookUrl);
+        await pullQuizLogsFromSheet(webhookUrl, true);
         openParentModal();
       });
       document.getElementById("test-webhook-btn").addEventListener("click", () => {
@@ -623,12 +637,12 @@
         openParentModal();
       });
       document.getElementById("export-csv-btn").addEventListener("click", () => {
-        const rows = [["Vol","Question","Solved","FirstTryCorrect"]];
+        const rows = [["Vol", "Question", "Solved", "FirstTryCorrect"]];
         VOLUMES.forEach(v => {
           const vs = state.volumes[v.id];
-          ["quizAnswers","newsAnswers","bonusAnswers"].forEach(b => Object.entries(vs[b] || {}).forEach(([qid, r]) => rows.push([v.volLabel, qid, !!r.solved, r.firstTryCorrect ?? ""])));
+          ["quizAnswers", "newsAnswers", "bonusAnswers"].forEach(b => Object.entries(vs[b] || {}).forEach(([qid, r]) => rows.push([v.volLabel, qid, !!r.solved, r.firstTryCorrect ?? ""])));
         });
-        const blob = new Blob([rows.map(r => r.map(x => `"${String(x).replace(/"/g,'""')}"`).join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
+        const blob = new Blob([rows.map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
         const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "Lucas_Minjae_Quiz_Log_Backup.csv"; a.click();
       });
       document.getElementById("open-reset-btn").addEventListener("click", () => {
@@ -636,14 +650,12 @@
       });
     }
 
-    document.getElementById("close-parent-btn").addEventListener("click", () => {
-      const m = document.getElementById("parent-modal"); m.classList.add("hidden"); m.classList.remove("flex");
-    });
-    document.getElementById("cancel-reset-btn").addEventListener("click", () => {
-      const cm = document.getElementById("reset-confirm-modal"); cm.classList.add("hidden"); cm.classList.remove("flex");
-    });
+    document.getElementById("close-parent-btn").addEventListener("click", () => { const m = document.getElementById("parent-modal"); m.classList.add("hidden"); m.classList.remove("flex"); });
+    document.getElementById("cancel-reset-btn").addEventListener("click", () => { const cm = document.getElementById("reset-confirm-modal"); cm.classList.add("hidden"); cm.classList.remove("flex"); });
     document.getElementById("confirm-reset-btn").addEventListener("click", () => {
       state = createEmptyState(); queue = []; saveState(); saveQueue();
+      localStorage.removeItem(SYNC_KEY);
+      localStorage.setItem(RESET_TS_KEY, new Date().toISOString());
       document.getElementById("reset-confirm-modal").classList.add("hidden");
       document.getElementById("reset-confirm-modal").classList.remove("flex");
       document.getElementById("parent-modal").classList.add("hidden");
@@ -651,8 +663,11 @@
       render(); showToast("초기화되었습니다.");
     });
 
-    render();
-    flushQueue();
+    window.addEventListener("load", () => {
+      render();
+      flushQueue();
+      pullQuizLogsFromSheet(webhookUrl, false);
+    });
   </script>
 </body>
 </html>
