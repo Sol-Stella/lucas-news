@@ -76,7 +76,7 @@
     const SYNC_KEY = "lucas_minjae_sheet_last_sync_v1";
     const RESET_TS_KEY = "lucas_minjae_local_reset_v1";
     const PARENT_PIN_KEY = "lm_parent_pin_v1";
-    const DEFAULT_PARENT_PIN = "7777";
+    const DEFAULT_PARENT_PIN = "1234";
     const BATCH_SIZE = 5;
 
     const VOLUMES = Array.isArray(window.ALL_VOLUMES) && window.ALL_VOLUMES.length ? window.ALL_VOLUMES : [];
@@ -127,6 +127,15 @@
     function saveQueue() { localStorage.setItem(QUEUE_KEY, JSON.stringify(queue)); }
     function isWebhookConfigured(url) {
       return typeof url === "string" && url.startsWith("https://script.google.com/macros/s/") && !url.includes("REPLACE_WITH_YOUR_DEPLOYMENT_ID");
+    }
+
+    function wordKey(bucket, word) {
+      return `${bucket || "main"}::${String(word || "").trim().toLowerCase()}`;
+    }
+
+    function getWordStatus(vs, bucket, word) {
+      if (!vs || !vs.wordStatus) return null;
+      return vs.wordStatus[wordKey(bucket, word)] ?? vs.wordStatus[word] ?? null;
     }
 
     function enqueueLog(entry) {
@@ -191,9 +200,10 @@
       return changed;
     }
 
-    async function pullQuizLogsFromSheet(url, showMsg) {
+    async function pullQuizLogsFromSheet(url, showMsg, isAutoSync) {
       const targetUrl = url || webhookUrl;
       if (!isWebhookConfigured(targetUrl)) return false;
+      if (isAutoSync && localStorage.getItem(RESET_TS_KEY)) return false;
       try {
         const sep = targetUrl.includes("?") ? "&" : "?";
         const res = await fetch(`${targetUrl}${sep}limit=1000`, { redirect: "follow" });
@@ -314,17 +324,25 @@
 
       let content = "";
       if (state.activeTab === "words") {
-        content = `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">${[...vol.words.map(w => ({ label: w.num, role: w.role, word: w.word, meaning: w.meaning })), ...vol.bonusWords.map(b => ({ label: b.id, role: "Bonus", word: b.word, meaning: b.meaning }))].map(item => {
-          const st = vs.wordStatus[item.word];
+        const wordItems = [
+          ...vol.words.map(w => ({ bucket: "main", label: w.num, word: w.word, meaning: w.meaning, pos: w.pos || "", hint: w.hint || "" })),
+          ...vol.bonusWords.map(b => ({ bucket: "bonus", label: b.id, word: b.word, meaning: b.meaning, pos: b.pos || "", hint: b.hint || "" }))
+        ];
+        content = `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">${wordItems.map(item => {
+          const st = getWordStatus(vs, item.bucket, item.word);
           return `<div class="bg-white rounded-3xl border-2 p-4 space-y-3" style="border-color:var(--accent-border)">
             <div class="flex justify-between items-start gap-2">
-              <div><span class="text-xs font-extrabold text-[var(--accent-deep)]">${item.label} · ${item.role}</span><div class="text-2xl font-black">${item.word}</div></div>
+              <div>
+                <span class="text-xs font-extrabold text-[var(--accent-deep)]">#${item.label}${item.pos ? ` · ${item.pos}` : ""}</span>
+                <div class="text-2xl font-black">${item.word}</div>
+              </div>
               <button type="button" data-speak="${item.word}" class="touch-btn px-3 rounded-2xl bg-[var(--accent-soft)] font-bold text-sm">Listen</button>
             </div>
             <p class="text-slate-700 bg-slate-50 rounded-2xl p-3">${item.meaning}</p>
+            ${item.hint ? `<p class="text-xs font-bold text-[var(--accent-deep)] px-1">${item.hint}</p>` : ""}
             <div class="grid grid-cols-2 gap-2">
-              <button type="button" data-word="${item.word}" data-val="know" class="touch-btn rounded-2xl font-bold text-sm border-2 ${st === "know" ? "bg-emerald-500 text-white border-emerald-500" : "bg-emerald-50 border-emerald-200"}">I know it!</button>
-              <button type="button" data-word="${item.word}" data-val="new" class="touch-btn rounded-2xl font-bold text-sm border-2 ${st === "new" ? "bg-orange-500 text-white border-orange-500" : "bg-orange-50 border-orange-200"}">New word</button>
+              <button type="button" data-word-bucket="${item.bucket}" data-word="${item.word}" data-val="know" class="touch-btn rounded-2xl font-bold text-sm border-2 ${st === "know" ? "bg-emerald-500 text-white border-emerald-500" : "bg-emerald-50 border-emerald-200"}">I know it!</button>
+              <button type="button" data-word-bucket="${item.bucket}" data-word="${item.word}" data-val="new" class="touch-btn rounded-2xl font-bold text-sm border-2 ${st === "new" ? "bg-orange-500 text-white border-orange-500" : "bg-orange-50 border-orange-200"}">New word</button>
             </div>
           </div>`;
         }).join("")}</div>`;
@@ -389,9 +407,12 @@
       document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => { state.activeTab = b.dataset.tab; saveState(); render(); }));
       document.querySelectorAll("[data-jump]").forEach(b => b.addEventListener("click", () => { state.activeTab = b.dataset.jump; saveState(); render(); }));
       document.querySelectorAll("[data-speak]").forEach(b => b.addEventListener("click", () => speakText(b.dataset.speak)));
-      document.querySelectorAll("[data-word]").forEach(b => b.addEventListener("click", () => {
-        const cur = vs.wordStatus[b.dataset.word];
-        vs.wordStatus[b.dataset.word] = cur === b.dataset.val ? null : b.dataset.val;
+      document.querySelectorAll("[data-word-bucket]").forEach(b => b.addEventListener("click", () => {
+        const bucket = b.dataset.wordBucket;
+        const word = b.dataset.word;
+        const key = wordKey(bucket, word);
+        const cur = getWordStatus(vs, bucket, word);
+        vs.wordStatus[key] = cur === b.dataset.val ? null : b.dataset.val;
         saveState(); render();
       }));
       document.querySelectorAll("[data-choice]").forEach(b => b.addEventListener("click", () => {
@@ -440,15 +461,17 @@
       document.getElementById("save-webhook-btn").addEventListener("click", async () => {
         webhookUrl = document.getElementById("webhook-url-input").value.trim();
         localStorage.setItem(WEBHOOK_KEY, webhookUrl);
+        localStorage.removeItem(RESET_TS_KEY);
         await flushQueue();
-        await pullQuizLogsFromSheet(webhookUrl, false);
+        await pullQuizLogsFromSheet(webhookUrl, false, false);
         showToast("웹훅 URL이 저장되었습니다.");
         openParentModal();
       });
       document.getElementById("pull-sheet-btn").addEventListener("click", async () => {
         webhookUrl = document.getElementById("webhook-url-input").value.trim();
         localStorage.setItem(WEBHOOK_KEY, webhookUrl);
-        await pullQuizLogsFromSheet(webhookUrl, true);
+        localStorage.removeItem(RESET_TS_KEY);
+        await pullQuizLogsFromSheet(webhookUrl, true, false);
         openParentModal();
       });
       document.getElementById("test-webhook-btn").addEventListener("click", () => {
@@ -498,7 +521,7 @@
     window.addEventListener("load", () => {
       render();
       flushQueue();
-      pullQuizLogsFromSheet(webhookUrl, false);
+      pullQuizLogsFromSheet(webhookUrl, false, true);
     });
   </script>
 </body>
