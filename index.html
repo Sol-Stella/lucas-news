@@ -35,6 +35,7 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
+  <script src="./app-config.js"></script>
   <script src="./volumes-data.js"></script>
 </head>
 <body class="theme-sky min-h-screen antialiased">
@@ -69,14 +70,16 @@
   </div>
 
   <script>
-    const DEFAULT_WEBHOOK_URL = "hhttps://script.google.com/macros/s/AKfycbwt8hPqkCS_fSVRLfyYeMICGjPsUnCLiHjyLZyQ6WVsj7l4IbVQeggGtu-ERPczSyDG/exec";
+    const APP_CFG = window.APP_CONFIG || {};
+    const DEFAULT_WEBHOOK_URL = APP_CFG.webhookUrl || "https://script.google.com/macros/s/REPLACE_WITH_YOUR_DEPLOYMENT_ID/exec";
+    const DEFAULT_PARENT_PIN = /^\d{4}$/.test(String(APP_CFG.parentPin || "").trim()) ? String(APP_CFG.parentPin).trim() : "1234";
+
     const WEBHOOK_KEY = "lm_news_webhook_url_v1";
     const QUEUE_KEY = "lm_news_pending_queue_v1";
     const STORAGE_KEY = "lucas_minjae_news_reader_v1";
     const SYNC_KEY = "lucas_minjae_sheet_last_sync_v1";
     const RESET_TS_KEY = "lucas_minjae_local_reset_v1";
     const PARENT_PIN_KEY = "lm_parent_pin_v1";
-    const DEFAULT_PARENT_PIN = "1234";
     const BATCH_SIZE = 5;
 
     const SPEAKER_SVG = `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>`;
@@ -140,7 +143,6 @@
       return vs.wordStatus[wordKey(bucket, word)] ?? vs.wordStatus[word] ?? null;
     }
 
-    // iOS Safari-safe Web Speech API (US English TTS)
     let cachedVoices = [];
     function initVoices() {
       try {
