@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Lucas / Minjae's Real News Reader (Vol. 11–15)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f0f9ff;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --accent-border: #7dd3fc;
+      --accent-deep: #0369a1;
+      --badge-bg: #bae6fd;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    .theme-sky { --bg: #f0f9ff; --accent: #0284c7; --accent-soft: #e0f2fe; --accent-border: #7dd3fc; --accent-deep: #0369a1; --badge-bg: #bae6fd; }
+    .theme-peach { --bg: #fff7ed; --accent: #ea580c; --accent-soft: #ffedd5; --accent-border: #fdba74; --accent-deep: #c2410c; --badge-bg: #fed7aa; }
+    .theme-mint { --bg: #ecfdf5; --accent: #059669; --accent-soft: #d1fae5; --accent-border: #6ee7b7; --accent-deep: #047857; --badge-bg: #a7f3d0; }
+    .theme-lavender { --bg: #f5f3ff; --accent: #7c3aed; --accent-soft: #ede9fe; --accent-border: #c4b5fd; --accent-deep: #6d28d9; --badge-bg: #ddd6fe; }
+
+    .touch-btn {
+      min-height: 48px;
+      touch-action: manipulation;
+      user-select: none;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .touch-btn:active { transform: scale(0.98); }
+    .quiz-text u {
+      text-decoration: underline;
+      text-decoration-thickness: 3px;
+      text-underline-offset: 4px;
+      text-decoration-color: var(--accent);
+      font-weight: 800;
+      color: var(--accent-deep);
+    }
+    .choice-dimmed {
+      opacity: 0.48;
+      background-color: #f1f5f9 !important;
+      border-color: #cbd5e1 !important;
+      pointer-events: none;
+    }
+    .choice-correct {
+      background-color: #fef3c7 !important;
+      border-color: #f59e0b !important;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.22);
+    }
+    .video-frame-wrap {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+      height: 0;
+      overflow: hidden;
+      border-radius: 1.25rem;
+      background: #0f172a;
+    }
+    .video-frame-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="theme-sky min-h-screen antialiased">
+  <div id="app" class="min-h-screen flex flex-col"></div>
+
+  <div id="parent-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="parent-modal-title">
+    <div class="bg-white w-full max-w-3xl max-h-[90vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-slate-200">
+      <div class="flex items-center justify-between px-6 py-4 bg-slate-50 border-b border-slate-200">
+        <div>
+          <h2 id="parent-modal-title" class="text-xl font-extrabold text-slate-900">어머님용 학습 기록장 &amp; Google Sheets 웹훅</h2>
+          <p class="text-sm text-slate-500 mt-0.5">Lucas_Minjae_Quiz_Log 자동 전송 · 오프라인 대기 큐 · CSV 백업</p>
+        </div>
+        <button id="close-parent-btn" type="button" class="touch-btn px-4 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-base">닫기</button>
+      </div>
+      <div id="parent-modal-body" class="p-6 overflow-y-auto space-y-6"></div>
+    </div>
+  </div>
+
+  <div id="reset-confirm-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl p-6 border border-slate-200 text-center space-y-4">
+      <h3 class="text-lg font-extrabold text-slate-900">모든 진도를 초기화할까요?</h3>
+      <p class="text-sm text-slate-600 leading-relaxed">이 기기의 localStorage에 저장된 별, 단어 체크, 리텔링, 대기 큐가 삭제됩니다.</p>
+      <div class="flex gap-3 pt-2">
+        <button id="cancel-reset-btn" type="button" class="touch-btn flex-1 rounded-2xl bg-slate-100 text-slate-800 font-bold">취소</button>
+        <button id="confirm-reset-btn" type="button" class="touch-btn flex-1 rounded-2xl bg-amber-500 text-white font-bold">초기화하기</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] pointer-events-none opacity-0 transition-opacity duration-200">
+    <div id="toast-inner" class="px-5 py-3 rounded-2xl bg-slate-900 text-white font-bold text-sm shadow-xl"></div>
+  </div>
+
+  <script>
+    // Replace with deployed Google Apps Script Web App URL for Lucas_Minjae_Quiz_Log
+    const DEFAULT_WEBHOOK_URL = "https://script.google.com/macros/s/REPLACE_WITH_YOUR_DEPLOYMENT_ID/exec";
+    const WEBHOOK_KEY = "lm_news_webhook_url_v1";
+    const QUEUE_KEY = "lm_news_pending_queue_v1";
+    const STORAGE_KEY = "lucas_minjae_news_reader_v1";
+
+    const VOLUMES = [
+      {
+        id: "vol11", volLabel: "Vol. 11", theme: "sky", channel: "BBC Newsround",
+        videoId: "NEwOUxIfSKA", videoTitle: "Why I Love Making Miniature Food!",
+        nasHint: "/네트워크 저장공간/SATURDAYTNAS200/media/Lucas/Newsletter/DEC 3rd Week(11~15)/ (파일 앱에서 재생)",
+        summary: "Arabella shapes tiny rainbow cakes and cherry pies using modelling clay, a needle, and a toothbrush.",
+        title: "Which Tiny Food Would You Make?",
+        words: [
+          { num: 1, word: "dollhouse", role: "Thinker Word", meaning: "a small toy house for dolls" },
+          { num: 2, word: "tiny", role: "Thinker Word", meaning: "very small" },
+          { num: 3, word: "real", role: "Thinker Word", meaning: "not fake or made up" },
+          { num: 4, word: "toothbrush", role: "Thinker Word", meaning: "a small brush used to clean teeth" },
+          { num: 5, word: "sprinkles", role: "Thinker Word", meaning: "tiny pieces of candy used to decorate food" },
+          { num: 6, word: "videos", role: "Story Word", meaning: "moving pictures you can watch on a screen" },
+          { num: 7, word: "rainbow", role: "Story Word", meaning: "a band of bright colors in the sky" },
+          { num: 8, word: "different", role: "Story Word", meaning: "not the same" }
+        ],
+        quiz: [
+          { id: "Q1", target: "dollhouse", type: "Paraphrase", context: "When Arabella was little, she played with her mom's <u>dollhouse</u>.", prompt: "What is a <u>dollhouse</u>?", choices: { A: "A small toy house made for dolls", B: "A big oven in a bakery", C: "A real castle with tall gates", D: "A backpack for school books" }, ans: "A", hint: "a small toy house for dolls" },
+          { id: "Q2", target: "tiny", type: "Synonym", context: "Arabella loves <u>tiny</u> things.", prompt: "What is another word for <u>tiny</u>?", choices: { A: "Huge", B: "Heavy", C: "Loud", D: "Very small" }, ans: "D", hint: "very small" },
+          { id: "Q3", target: "real", type: "Synonym", context: "She adds details to make cherry pies look <u>real</u>.", prompt: "If something looks <u>real</u>, it is ---.", choices: { A: "broken into bits", B: "not fake or pretend", C: "too dark to see", D: "very wet and cold" }, ans: "B", hint: "not fake or pretend" },
+          { id: "Q4", target: "toothbrush", type: "Direct", context: "She uses a <u>toothbrush</u> on tiny pies.", prompt: "What is a <u>toothbrush</u>?", choices: { A: "A soup spoon", B: "A hair comb", C: "A small brush used to clean teeth", D: "A hand towel" }, ans: "C", hint: "a small brush used to clean teeth" },
+          { id: "Q5", target: "sprinkles", type: "Inference", context: "Her tiny cake has sweet <u>sprinkles</u> on top.", prompt: "What are <u>sprinkles</u> used for?", choices: { A: "Washing dishes", B: "Decorating food with tiny bits of candy", C: "Drawing maps", D: "Fixing bikes" }, ans: "B", hint: "tiny bits of candy on treats" },
+          { id: "Q6", target: "videos", type: "Paraphrase", context: "She made fun <u>videos</u> for kids.", prompt: "What are <u>videos</u>?", choices: { A: "Quiet books", B: "Warm hats", C: "Metal pans", D: "Moving pictures on a screen" }, ans: "D", hint: "moving pictures you watch" },
+          { id: "Q7", target: "rainbow", type: "Direct", context: "Her first tiny food was a <u>rainbow</u> cake.", prompt: "What is a <u>rainbow</u>?", choices: { A: "A white cloud", B: "A band of bright colors in the sky", C: "A round ball", D: "A brown box" }, ans: "B", hint: "colors in the sky" },
+          { id: "Q8", target: "different", type: "Inference", context: "Tiny cakes are <u>different</u> from big cakes.", prompt: "If two cakes are <u>different</u>, they are ---.", choices: { A: "not the same", B: "the exact same size", C: "in one pan", D: "for one dog" }, ans: "A", hint: "not the same" }
+        ],
+        newsCheck: [
+          { id: "Q9", skill: "Key Detail", type: "News Check", context: "", prompt: "What was the very first tiny food Arabella made?", choices: { A: "A cheese pizza", B: "A bowl of soup", C: "A rainbow cake", D: "A red apple pie" }, ans: "C", hint: "A colorful cake." },
+          { id: "Q10", skill: "Cause & Effect", type: "News Check", context: "", prompt: "Why does Arabella use a toothbrush on tiny cherry pies?", choices: { A: "To make the pies look real", B: "To brush seeds", C: "To eat fast", D: "To wash hands" }, ans: "A", hint: "Texture marks on crust." }
+        ],
+        retell: ["Played with mom's dollhouse", "Made a tiny rainbow cake first", "Used a toothbrush for real texture"],
+        bonusWords: [
+          { id: "B1", word: "miniature", meaning: "very small copy" },
+          { id: "B2", word: "clay", meaning: "soft stuff shaped by hand" },
+          { id: "B3", word: "bake", meaning: "cook in a hot oven" },
+          { id: "B4", word: "hobby", meaning: "fun free-time activity" }
+        ],
+        bonusQuiz: [
+          { id: "B1", target: "miniature", skill: "Synonym", type: "Bonus", context: "She shapes <u>miniature</u> pies.", prompt: "Another word for <u>miniature</u>?", choices: { A: "Heavy", B: "Giant", C: "Noisy", D: "Tiny" }, ans: "D", hint: "very small" },
+          { id: "B2", target: "clay", skill: "Direct", type: "Bonus", context: "She shapes colorful <u>clay</u>.", prompt: "What is <u>clay</u>?", choices: { A: "Soft stuff shaped by hand", B: "River water", C: "Hard metal", D: "Paper" }, ans: "A", hint: "soft stuff you shape" },
+          { id: "B3", target: "bake", skill: "Direct", type: "Bonus", context: "Pies go in the oven to <u>bake</u>.", prompt: "What does <u>bake</u> mean?", choices: { A: "Freeze", B: "Cut", C: "Cook in a hot oven", D: "Hide" }, ans: "C", hint: "hot oven" },
+          { id: "B4", target: "Video Check!", skill: "Video Check!", type: "Bonus", context: "Hot tray warning.", prompt: "What tool does she warn you to use for a hot pie?", choices: { A: "Bare fingers", B: "Tweezers", C: "Big spoon", D: "Ruler" }, ans: "B", hint: "Metal grabbing tool." }
+        ]
+      },
+      {
+        id: "vol12", volLabel: "Vol. 12", theme: "peach", channel: "BBC Newsround",
+        videoId: "Y4ny45R0dTs", videoTitle: "Egyptian pharaoh Ramses II's treasures on display in UK",
+        nasHint: "/네트워크 저장공간/SATURDAYTNAS200/media/Lucas/Newsletter/DEC 3rd Week(11~15)/ (파일 앱에서 재생)",
+        summary: "Ancient Egyptian treasures from Ramesses II visited London, including coffins and animal mummies.",
+        title: "Which Treasure Would You See?",
+        words: [
+          { num: 1, word: "writing", role: "Thinker Word", meaning: "words written down" },
+          { num: 2, word: "coffin", role: "Thinker Word", meaning: "a box for a body from long ago" },
+          { num: 3, word: "temple", role: "Thinker Word", meaning: "a special building for worship" },
+          { num: 4, word: "treasures", role: "Thinker Word", meaning: "special things worth a lot" },
+          { num: 5, word: "mummy", role: "Thinker Word", meaning: "an old body kept safe for a long time" },
+          { num: 6, word: "king", role: "Story Word", meaning: "a leader who rules a country" },
+          { num: 7, word: "paint", role: "Story Word", meaning: "color put on a wall or picture" },
+          { num: 8, word: "inside", role: "Story Word", meaning: "in the inner part of something" }
+        ],
+        quiz: [
+          { id: "Q1", target: "writing", type: "Direct", context: "Old <u>writing</u> tells his story.", prompt: "What is <u>writing</u>?", choices: { A: "Stone gate", B: "Gold crown", C: "Words written down", D: "Frogs" }, ans: "C", hint: "words written down" },
+          { id: "Q2", target: "coffin", type: "Inference", context: "A mummy rests in a <u>coffin</u>.", prompt: "What is a <u>coffin</u>?", choices: { A: "Pillow", B: "Box holding a body from long ago", C: "Boat", D: "Plate" }, ans: "B", hint: "box from long ago" },
+          { id: "Q3", target: "temple", type: "Paraphrase", context: "A giant <u>temple</u> in Egypt.", prompt: "What is a <u>temple</u>?", choices: { A: "Tent", B: "Train", C: "Toy shop", D: "Special building for worship" }, ans: "D", hint: "special building" },
+          { id: "Q4", target: "treasures", type: "Synonym", context: "Old <u>treasures</u> on show.", prompt: "What are <u>treasures</u>?", choices: { A: "Special things worth a lot", B: "Trash", C: "Plain rocks", D: "Rain" }, ans: "A", hint: "worth a lot" },
+          { id: "Q5", target: "mummy", type: "Paraphrase", context: "A cat <u>mummy</u>.", prompt: "What is a <u>mummy</u>?", choices: { A: "Kitten", B: "Chair", C: "Old body kept safe a long time", D: "Song" }, ans: "C", hint: "kept safe" },
+          { id: "Q6", target: "king", type: "Synonym", context: "Ramesses II was a <u>king</u>.", prompt: "Who is a <u>king</u>?", choices: { A: "Baker", B: "Student", C: "Leader who rules a country", D: "Bird" }, ans: "C", hint: "rules a country" },
+          { id: "Q7", target: "paint", type: "Direct", context: "Old <u>paint</u> on walls.", prompt: "What is <u>paint</u>?", choices: { A: "Color put on a wall or picture", B: "Sand", C: "Water", D: "Cloth" }, ans: "A", hint: "color on walls" },
+          { id: "Q8", target: "inside", type: "Inference", context: "Kept <u>inside</u> a coffin.", prompt: "<u>Inside</u> means ---.", choices: { A: "on top", B: "in the inner part", C: "far away", D: "behind a tree" }, ans: "B", hint: "inner part" }
+        ],
+        newsCheck: [
+          { id: "Q9", skill: "Key Detail", type: "News Check", context: "", prompt: "Which two animal mummies are in the story?", choices: { A: "Dog & horse", B: "Lion & bird", C: "Frog & fish", D: "Cat & crocodile" }, ans: "D", hint: "Cat and crocodile." },
+          { id: "Q10", skill: "Main Idea", type: "News Check", context: "", prompt: "What is this news story mostly about?", choices: { A: "Sand houses", B: "Old Egyptian treasures in the UK", C: "Pet care", D: "Bedroom walls" }, ans: "B", hint: "Ramesses II treasures." }
+        ],
+        retell: ["Ramesses II ruled Egypt", "Writing & paint tell stories", "Animal mummies shown in UK"],
+        bonusWords: [
+          { id: "B1", word: "ancient", meaning: "very, very old" },
+          { id: "B2", word: "pharaoh", meaning: "king of ancient Egypt" },
+          { id: "B3", word: "statue", meaning: "stone or wood figure" },
+          { id: "B4", word: "discovery", meaning: "finding something new" }
+        ],
+        bonusQuiz: [
+          { id: "B1", target: "ancient", skill: "Synonym", type: "Bonus", context: "<u>Ancient</u> Egypt.", prompt: "Another word for <u>ancient</u>?", choices: { A: "New", B: "Very, very old", C: "Squishy", D: "Snowy" }, ans: "B", hint: "very old" },
+          { id: "B2", target: "pharaoh", skill: "Direct", type: "Bonus", context: "Famous <u>pharaoh</u>.", prompt: "What is a <u>pharaoh</u>?", choices: { A: "Cat", B: "Boat", C: "Wall", D: "King of ancient Egypt" }, ans: "D", hint: "Egyptian ruler" },
+          { id: "B3", target: "statue", skill: "Direct", type: "Bonus", context: "Huge <u>statues</u>.", prompt: "What is a <u>statue</u>?", choices: { A: "Stone or wood figure", B: "Letter", C: "Cake", D: "Blanket" }, ans: "A", hint: "shaped figure" },
+          { id: "B4", target: "Video Check!", skill: "Video Check!", type: "Bonus", context: "Animal mummies.", prompt: "Why did ancient Egyptians mummify animals?", choices: { A: "To mail", B: "To hide", C: "Each stood for a god", D: "As pets" }, ans: "C", hint: "Ancient gods." }
+        ]
+      },
+      {
+        id: "vol13", volLabel: "Vol. 13", theme: "mint", channel: "Behind the News",
+        videoId: "f9PsT6aPB2U", videoTitle: "Are You Buying Dangerous Toys from Online Websites?",
+        nasHint: "/네트워크 저장공간/SATURDAYTNAS200/media/Lucas/Newsletter/DEC 3rd Week(11~15)/ (파일 앱에서 재생)",
+        summary: "Safety tests in Australia checked 24 online toys and found button-battery and fire risks.",
+        title: "Are All Toys Safe?",
+        words: [
+          { num: 1, word: "catch fire", role: "Thinker Word", meaning: "to start to burn" },
+          { num: 2, word: "covers", role: "Thinker Word", meaning: "pieces that go over something" },
+          { num: 3, word: "battery", role: "Thinker Word", meaning: "something that gives power to a toy" },
+          { num: 4, word: "mouth", role: "Thinker Word", meaning: "the part of your face you eat with" },
+          { num: 5, word: "warning", role: "Thinker Word", meaning: "words that tell you about danger" },
+          { num: 6, word: "safe", role: "Story Word", meaning: "not able to hurt you" },
+          { num: 7, word: "easily", role: "Story Word", meaning: "without having to try hard" },
+          { num: 8, word: "hurt", role: "Story Word", meaning: "to cause pain or harm" }
+        ],
+        quiz: [
+          { id: "Q1", target: "catch fire", type: "Paraphrase", context: "Could <u>catch fire</u>.", prompt: "<u>Catch fire</u> means ---.", choices: { A: "snow", B: "fly", C: "swim", D: "start burning with flames" }, ans: "D", hint: "flames" },
+          { id: "Q2", target: "covers", type: "Inference", context: "Battery <u>covers</u>.", prompt: "Job of <u>covers</u>?", choices: { A: "Sing", B: "Keep batteries closed inside", C: "Paint", D: "Wrap" }, ans: "B", hint: "closed inside" },
+          { id: "Q3", target: "battery", type: "Direct", context: "Round <u>battery</u>.", prompt: "What is a <u>battery</u>?", choices: { A: "Pillow", B: "Tag", C: "Gives power to a toy", D: "Box" }, ans: "C", hint: "power" },
+          { id: "Q4", target: "mouth", type: "Direct", context: "In their <u>mouth</u>.", prompt: "What is your <u>mouth</u>?", choices: { A: "Part of face you eat with", B: "Foot", C: "Ear", D: "Hand" }, ans: "A", hint: "eat with" },
+          { id: "Q5", target: "warning", type: "Paraphrase", context: "No <u>warning</u>.", prompt: "A <u>warning</u> ---.", choices: { A: "shows games", B: "gives date", C: "lists songs", D: "tells about danger" }, ans: "D", hint: "danger" },
+          { id: "Q6", target: "safe", type: "Synonym", context: "Not <u>safe</u>.", prompt: "<u>Safe</u> means ---.", choices: { A: "expensive", B: "loud", C: "will not hurt you", D: "breaks" }, ans: "C", hint: "no harm" },
+          { id: "Q7", target: "easily", type: "Synonym", context: "Open <u>easily</u>.", prompt: "<u>Easily</u> means ---.", choices: { A: "slowly", B: "with very little work", C: "with hammer", D: "never" }, ans: "B", hint: "little effort" },
+          { id: "Q8", target: "hurt", type: "Paraphrase", context: "Can <u>hurt</u>.", prompt: "<u>Hurt</u> means ---.", choices: { A: "laugh", B: "sleep", C: "cause pain or harm", D: "teach" }, ans: "C", hint: "pain" }
+        ],
+        newsCheck: [
+          { id: "Q9", skill: "Key Detail", type: "News Check", context: "", prompt: "What did shops do for unsafe toys?", choices: { A: "Stopped selling them", B: "Gave free", C: "Painted green", D: "Hid them" }, ans: "A", hint: "Removed from sale." },
+          { id: "Q10", skill: "Cause & Effect", type: "News Check", context: "", prompt: "Why are tiny batteries dangerous?", choices: { A: "Too heavy", B: "Sleepy", C: "Kids could put them in mouth and get hurt", D: "Melt" }, ans: "C", hint: "Swallowing risk." }
+        ],
+        retell: ["Unsafe toys in Australia", "Fire & battery risks", "Warnings & sales stopped"],
+        bonusWords: [
+          { id: "B1", word: "flammable", meaning: "easy to catch fire" },
+          { id: "B2", word: "swallow", meaning: "let go down throat" },
+          { id: "B3", word: "burn", meaning: "hurt with heat/fire" },
+          { id: "B4", word: "tool", meaning: "helper to open/fix" }
+        ],
+        bonusQuiz: [
+          { id: "B1", target: "flammable", skill: "Paraphrase", type: "Bonus", context: "<u>Flammable</u> stuffing.", prompt: "<u>Flammable</u> means ---.", choices: { A: "glass", B: "wet", C: "can catch fire easily", D: "sweet" }, ans: "C", hint: "catches fire" },
+          { id: "B2", target: "swallow", skill: "Direct", type: "Bonus", context: "Never <u>swallow</u>.", prompt: "<u>Swallow</u> means ---.", choices: { A: "go down throat", B: "clap", C: "blink", D: "stomp" }, ans: "A", hint: "throat" },
+          { id: "B3", target: "burn", skill: "Direct", type: "Bonus", context: "Can <u>burn</u>.", prompt: "<u>Burn</u> means ---.", choices: { A: "ice", B: "hurt with fire or heat", C: "wrap", D: "color" }, ans: "B", hint: "heat" },
+          { id: "B4", target: "Video Check!", skill: "Video Check!", type: "Bonus", context: "24 toys tested.", prompt: "How many failed button-battery rules?", choices: { A: "2", B: "5", C: "10", D: "17" }, ans: "D", hint: "17 out of 24." }
+        ]
+      },
+      {
+        id: "vol14", volLabel: "Vol. 14", theme: "lavender", channel: "Guinness World Records Kids",
+        videoId: "fgYnUUQDod8", videoTitle: "Human Calculator mental maths record",
+        nasHint: "/네트워크 저장공간/SATURDAYTNAS200/media/Lucas/Newsletter/DEC 3rd Week(11~15)/ (파일 앱에서 재생)",
+        summary: "Aaryan Shukla added 100 four-digit numbers in his head in 30.9 seconds.",
+        title: "Can a Kid Add all 100 numbers in His Head?",
+        words: [
+          { num: 1, word: "calculator", role: "Thinker Word", meaning: "a machine that helps do math" },
+          { num: 2, word: "screen", role: "Thinker Word", meaning: "shows pictures or numbers" },
+          { num: 3, word: "numbers", role: "Thinker Word", meaning: "what we use to count" },
+          { num: 4, word: "seconds", role: "Thinker Word", meaning: "very short units of time" },
+          { num: 5, word: "finished", role: "Thinker Word", meaning: "done with something" },
+          { num: 6, word: "add", role: "Story Word", meaning: "put numbers together for a total" },
+          { num: 7, word: "head", role: "Story Word", meaning: "where your brain thinks" },
+          { num: 8, word: "fastest", role: "Story Word", meaning: "taking less time than all others" }
+        ],
+        quiz: [
+          { id: "Q1", target: "calculator", type: "Direct", context: "Human <u>calculator</u>.", prompt: "What is a <u>calculator</u>?", choices: { A: "Bus", B: "Clock", C: "Machine that helps do math", D: "Notebook" }, ans: "C", hint: "math machine" },
+          { id: "Q2", target: "screen", type: "Paraphrase", context: "Big <u>screen</u>.", prompt: "What does a <u>screen</u> do?", choices: { A: "Shows words or numbers", B: "Cools water", C: "Ink", D: "Cuts" }, ans: "A", hint: "displays images" },
+          { id: "Q3", target: "numbers", type: "Inference", context: "Big <u>numbers</u>.", prompt: "<u>Numbers</u> are for ---.", choices: { A: "painting", B: "counting and math", C: "baking", D: "washing" }, ans: "B", hint: "math" },
+          { id: "Q4", target: "seconds", type: "Synonym", context: "30.9 <u>seconds</u>.", prompt: "What are <u>seconds</u>?", choices: { A: "Summers", B: "Coins", C: "Chairs", D: "Short parts of a minute" }, ans: "D", hint: "short time" },
+          { id: "Q5", target: "finished", type: "Paraphrase", context: "<u>Finished</u> all 100.", prompt: "<u>Finished</u> means ---.", choices: { A: "all done", B: "starting", C: "tired", D: "waiting" }, ans: "A", hint: "done" },
+          { id: "Q6", target: "add", type: "Direct", context: "<u>Add</u> together.", prompt: "<u>Add</u> means ---.", choices: { A: "erase", B: "guess", C: "put numbers together", D: "hide" }, ans: "C", hint: "total" },
+          { id: "Q7", target: "head", type: "Inference", context: "In his <u>head</u>.", prompt: "In your <u>head</u> means ---.", choices: { A: "thinking with no paper", B: "toes", C: "two phones", D: "asking" }, ans: "A", hint: "mind" },
+          { id: "Q8", target: "fastest", type: "Synonym", context: "<u>Fastest</u> time.", prompt: "<u>Fastest</u> means ---.", choices: { A: "longest", B: "easiest", C: "loudest", D: "quickest of all" }, ans: "D", hint: "quickest" }
+        ],
+        newsCheck: [
+          { id: "Q9", skill: "Key Detail", type: "News Check", context: "", prompt: "How long did Aaryan take?", choices: { A: "14 min", B: "30.9 seconds", C: "65.1 sec", D: "100 min" }, ans: "B", hint: "30.9s" },
+          { id: "Q10", skill: "Cause & Effect", type: "News Check", context: "", prompt: "Why is he a human calculator?", choices: { A: "Builds them", B: "10 tools", C: "Counts to 10", D: "Adds big numbers fast in his mind" }, ans: "D", hint: "Mental math." }
+        ],
+        retell: ["Aaryan in Dubai", "100 numbers on screen", "Finished in 30.9s"],
+        bonusWords: [
+          { id: "B1", word: "mental", meaning: "in your mind" },
+          { id: "B2", word: "champion", meaning: "best winner" },
+          { id: "B3", word: "attempt", meaning: "a try" },
+          { id: "B4", word: "speed", meaning: "how fast" }
+        ],
+        bonusQuiz: [
+          { id: "B1", target: "mental", skill: "Paraphrase", type: "Bonus", context: "<u>Mental</u> math.", prompt: "<u>Mental</u> means ---.", choices: { A: "Done in your mind", B: "Wall", C: "Ball", D: "Metal" }, ans: "A", hint: "mind" },
+          { id: "B2", target: "champion", skill: "Synonym", type: "Bonus", context: "World <u>champion</u>.", prompt: "<u>Champion</u> is ---.", choices: { A: "watcher", B: "loser", C: "best winner", D: "slow" }, ans: "C", hint: "winner" },
+          { id: "B3", target: "attempt", skill: "Direct", type: "Bonus", context: "Record <u>attempt</u>.", prompt: "<u>Attempt</u> is ---.", choices: { A: "prize", B: "bell", C: "light", D: "a try" }, ans: "D", hint: "try" },
+          { id: "B4", target: "Video Check!", skill: "Video Check!", type: "Bonus", context: "Record goal.", prompt: "Beat what time?", choices: { A: "10s", B: "50s", C: "5m", D: "1h" }, ans: "B", hint: "50 seconds" }
+        ]
+      },
+      {
+        id: "vol15", volLabel: "Vol. 15", theme: "sky", channel: "BBC Newsround",
+        videoId: "EN095miAU_4", videoTitle: "Could robots help you in class?",
+        nasHint: "/네트워크 저장공간/SATURDAYTNAS200/media/Lucas/Newsletter/DEC 3rd Week(11~15)/ (파일 앱에서 재생)",
+        summary: "Robot AV Howard joins class with a camera and flashing head so Howard can learn.",
+        title: "How Can Howard Be in Class?",
+        words: [
+          { num: 1, word: "sick", role: "Thinker Word", meaning: "not feeling well" },
+          { num: 2, word: "hospital", role: "Thinker Word", meaning: "place where sick people get care" },
+          { num: 3, word: "camera", role: "Thinker Word", meaning: "tool that takes pictures or video" },
+          { num: 4, word: "flashes", role: "Thinker Word", meaning: "lights up again and again" },
+          { num: 5, word: "learn", role: "Thinker Word", meaning: "find out something new" },
+          { num: 6, word: "robot", role: "Story Word", meaning: "helper machine that can move" },
+          { num: 7, word: "computer", role: "Story Word", meaning: "machine with a screen" },
+          { num: 8, word: "carry", role: "Story Word", meaning: "hold and move to another place" }
+        ],
+        quiz: [
+          { id: "Q1", target: "sick", type: "Paraphrase", context: "Howard is <u>sick</u>.", prompt: "<u>Sick</u> means ---.", choices: { A: "jumping", B: "not feeling well", C: "running", D: "eating" }, ans: "B", hint: "unwell" },
+          { id: "Q2", target: "hospital", type: "Direct", context: "At the <u>hospital</u>.", prompt: "What is a <u>hospital</u>?", choices: { A: "Shop", B: "Park", C: "Desk", D: "Place where sick people get care" }, ans: "D", hint: "care center" },
+          { id: "Q3", target: "camera", type: "Inference", context: "Robot <u>camera</u>.", prompt: "<u>Camera</u> helps Howard ---.", choices: { A: "see class on screen", B: "hear music", C: "write", D: "pack lunch" }, ans: "A", hint: "video" },
+          { id: "Q4", target: "flashes", type: "Paraphrase", context: "Head <u>flashes</u>.", prompt: "<u>Flashes</u> means ---.", choices: { A: "rings", B: "cools", C: "blinks on and off brightly", D: "dark" }, ans: "C", hint: "blinking light" },
+          { id: "Q5", target: "learn", type: "Synonym", context: "<u>Learn</u> together.", prompt: "<u>Learn</u> means ---.", choices: { A: "nap", B: "find out new things", C: "close eyes", D: "drop" }, ans: "B", hint: "new knowledge" },
+          { id: "Q6", target: "robot", type: "Inference", context: "A <u>robot</u> sits there.", prompt: "<u>Robot</u> is ---.", choices: { A: "puppy", B: "chair", C: "teacher", D: "helper machine" }, ans: "D", hint: "machine" },
+          { id: "Q7", target: "computer", type: "Direct", context: "Howard's <u>computer</u>.", prompt: "<u>Computer</u> is ---.", choices: { A: "pillow", B: "snack", C: "machine with a screen", D: "ball" }, ans: "C", hint: "screen" },
+          { id: "Q8", target: "carry", type: "Synonym", context: "Friends <u>carry</u> it.", prompt: "<u>Carry</u> means ---.", choices: { A: "leave", B: "hold and move", C: "paint", D: "kick" }, ans: "B", hint: "move" }
+        ],
+        newsCheck: [
+          { id: "Q9", skill: "Cause & Effect", type: "News Check", context: "", prompt: "Why does the robot's head flash?", choices: { A: "Battery empty", B: "Lunch", C: "Howard wants to talk to the teacher", D: "Too cold" }, ans: "C", hint: "Raising hand." },
+          { id: "Q10", skill: "Main Idea", type: "News Check", context: "", prompt: "Main idea?", choices: { A: "Robot helps sick boy join class", B: "Toy kit", C: "Painting", D: "Playgrounds" }, ans: "A", hint: "AV Howard." }
+        ],
+        retell: ["Howard was sick", "Robot camera showed class", "Friends carried robot"],
+        bonusWords: [
+          { id: "B1", word: "illness", meaning: "sickness" },
+          { id: "B2", word: "laptop", meaning: "portable computer" },
+          { id: "B3", word: "notify", meaning: "tell someone" },
+          { id: "B4", word: "corridor", meaning: "school hall" }
+        ],
+        bonusQuiz: [
+          { id: "B1", target: "illness", skill: "Synonym", type: "Bonus", context: "An <u>illness</u>.", prompt: "<u>Illness</u> means ---.", choices: { A: "holiday", B: "tie", C: "game", D: "sickness" }, ans: "D", hint: "sickness" },
+          { id: "B2", target: "laptop", skill: "Direct", type: "Bonus", context: "His <u>laptop</u>.", prompt: "<u>Laptop</u> is ---.", choices: { A: "hat", B: "small computer you carry", C: "box", D: "shoes" }, ans: "B", hint: "portable" },
+          { id: "B3", target: "notify", skill: "Paraphrase", type: "Bonus", context: "<u>Notify</u> teacher.", prompt: "<u>Notify</u> means ---.", choices: { A: "tell someone", B: "hide", C: "sleep", D: "draw" }, ans: "A", hint: "alert" },
+          { id: "B4", target: "Video Check!", skill: "Video Check!", type: "Bonus", context: "In the hall.", prompt: "What do kids say?", choices: { A: "Run", B: "Cook", C: "Hi, AV Howard!", D: "Lights off" }, ans: "C", hint: "Friendly greeting." }
+        ]
+      }
+    ];
+
+    function createEmptyState() {
+      const volumes = {};
+      VOLUMES.forEach(v => {
+        volumes[v.id] = { wordStatus: {}, quizAnswers: {}, newsAnswers: {}, bonusAnswers: {}, retell: ["","",""], retellDone: false, currentQuizIdx: 0 };
+      });
+      return { selectedVolId: null, activeTab: "words", volumes };
+    }
+
+    let state = (() => {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        const base = createEmptyState();
+        if (parsed && parsed.volumes) {
+          VOLUMES.forEach(v => { if (parsed.volumes[v.id]) base.volumes[v.id] = { ...base.volumes[v.id], ...parsed.volumes[v.id] }; });
+          base.selectedVolId = parsed.selectedVolId || null;
+          base.activeTab = parsed.activeTab || "words";
+        }
+        return base;
+      } catch { return createEmptyState(); }
+    })();
+
+    let queue = (() => {
+      try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]"); } catch { return []; }
+    })();
+
+    let webhookUrl = localStorage.getItem(WEBHOOK_KEY) || DEFAULT_WEBHOOK_URL;
+    let qStartTime = Date.now();
+
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function saveQueue() { localStorage.setItem(QUEUE_KEY, JSON.stringify(queue)); }
+    function isWebhookConfigured(url) {
+      return typeof url === "string" && url.startsWith("https://script.google.com/macros/s/") && !url.includes("REPLACE_WITH_YOUR_DEPLOYMENT_ID");
+    }
+    function enqueueLog(entry) {
+      queue.push(entry);
+      saveQueue();
+      flushQueue();
+    }
+    async function flushQueue() {
+      if (!queue.length || !isWebhookConfigured(webhookUrl)) return;
+      const batch = queue.slice();
+      try {
+        await fetch(webhookUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(batch)
+        });
+        queue = queue.slice(batch.length);
+        saveQueue();
+      } catch (err) { console.warn("Queue deferred:", err); }
+    }
+
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      u.rate = 0.85;
+      window.speechSynthesis.speak(u);
+    }
+
+    function volumeStars(volId) {
+      const vs = state.volumes[volId];
+      return ["quizAnswers","newsAnswers","bonusAnswers"].reduce((sum, k) =>
+        sum + Object.values(vs[k] || {}).filter(x => x && x.solved).length, 0);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      document.getElementById("toast-inner").textContent = msg;
+      t.classList.remove("opacity-0");
+      setTimeout(() => t.classList.add("opacity-0"), 2200);
+    }
+
+    function handleChoice(volId, bucket, qObj, chosenKey) {
+      const vs = state.volumes[volId];
+      const rec = vs[bucket][qObj.id] || { solved: false, firstTryCorrect: null, wrongChoices: [], attempts: 0, type: qObj.type };
+      if (rec.solved) return;
+      rec.attempts += 1;
+      const isRight = chosenKey === qObj.ans;
+      if (rec.firstTryCorrect === null) rec.firstTryCorrect = isRight;
+      if (isRight) {
+        rec.solved = true;
+      } else if (!rec.wrongChoices.includes(chosenKey)) {
+        rec.wrongChoices.push(chosenKey);
+      }
+      vs[bucket][qObj.id] = rec;
+      saveState();
+
+      const vol = VOLUMES.find(v => v.id === volId);
+      enqueueLog({
+        timestamp: new Date().toISOString(),
+        vol: vol ? vol.volLabel : volId,
+        question: qObj.id,
+        word: qObj.target || qObj.skill || "",
+        type: qObj.type,
+        firstTryCorrect: rec.firstTryCorrect,
+        retries: Math.max(0, rec.attempts - 1),
+        chosenAnswer: chosenKey,
+        correctAnswer: qObj.ans,
+        durationSec: Math.max(1, Math.round((Date.now() - qStartTime) / 1000))
+      });
+      render();
+    }
+
+    function render() {
+      const app = document.getElementById("app");
+      if (!state.selectedVolId) {
+        document.body.className = "theme-sky min-h-screen antialiased";
+        const total = VOLUMES.reduce((s, v) => s + volumeStars(v.id), 0);
+        app.innerHTML = `
+          <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-sky-100 px-4 py-3">
+            <div class="max-w-5xl mx-auto flex items-center justify-between gap-2 flex-wrap">
+              <h1 class="text-xl sm:text-2xl font-black text-slate-900">Lucas / Minjae Real News Reader</h1>
+              <div class="flex items-center gap-2">
+                <span class="px-3 py-1.5 rounded-2xl bg-amber-50 border border-amber-200 font-extrabold text-sm">★ ${total} / ${VOLUMES.length * 14}</span>
+                <span class="px-3 py-1.5 rounded-2xl bg-slate-100 font-bold text-xs">Queue: ${queue.length}</span>
+                <button id="open-parent-btn" type="button" class="touch-btn px-4 rounded-2xl bg-slate-900 text-white font-bold text-sm">Parent Log</button>
+              </div>
+            </div>
+          </header>
+          <main class="max-w-5xl w-full mx-auto px-4 py-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${VOLUMES.map(v => {
+              const earned = volumeStars(v.id);
+              return `<button type="button" data-open-vol="${v.id}" class="touch-btn text-left rounded-3xl border-2 border-slate-200 bg-white p-5 shadow-sm hover:border-sky-400">
+                <div class="flex justify-between items-center mb-2"><span class="px-3 py-1 rounded-full bg-sky-100 text-sky-900 text-xs font-extrabold">${v.volLabel}</span><span class="text-xs font-bold text-slate-500">${v.channel}</span></div>
+                <div class="text-xl font-extrabold text-slate-900 mb-3">${v.title}</div>
+                <div class="text-sm font-bold text-amber-600">★ ${earned} / 14 · ${earned === 14 ? "Video Unlocked" : "Video Locked"}</div>
+              </button>`;
+            }).join("")}
+          </main>`;
+        document.querySelectorAll("[data-open-vol]").forEach(b => b.addEventListener("click", () => {
+          state.selectedVolId = b.dataset.openVol; state.activeTab = "words"; saveState(); render();
+        }));
+        document.getElementById("open-parent-btn").addEventListener("click", openParentModal);
+        qStartTime = Date.now();
+        return;
+      }
+
+      const vol = VOLUMES.find(v => v.id === state.selectedVolId) || VOLUMES[0];
+      const vs = state.volumes[vol.id];
+      const earned = volumeStars(vol.id);
+      const unlocked = earned === 14;
+      document.body.className = `theme-${vol.theme} min-h-screen antialiased`;
+
+      const tabs = [
+        ["words", "Word Book"],
+        ["quiz", "AR Quiz (Q1–Q8)"],
+        ["news", "News Check (Q9–Q10)"],
+        ["bonus", "Bonus (B1–B4)"],
+        ["video", unlocked ? "Video (Open!)" : "Video (Locked)"]
+      ];
+
+      let content = "";
+      if (state.activeTab === "words") {
+        content = `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">${[...vol.words.map(w => ({ label: w.num, role: w.role, word: w.word, meaning: w.meaning })), ...vol.bonusWords.map(b => ({ label: b.id, role: "Bonus", word: b.word, meaning: b.meaning }))].map(item => {
+          const st = vs.wordStatus[item.word];
+          return `<div class="bg-white rounded-3xl border-2 p-4 space-y-3" style="border-color:var(--accent-border)">
+            <div class="flex justify-between items-start gap-2">
+              <div><span class="text-xs font-extrabold text-[var(--accent-deep)]">${item.label} · ${item.role}</span><div class="text-2xl font-black">${item.word}</div></div>
+              <button type="button" data-speak="${item.word}" class="touch-btn px-3 rounded-2xl bg-[var(--accent-soft)] font-bold text-sm">Listen</button>
+            </div>
+            <p class="text-slate-700 bg-slate-50 rounded-2xl p-3">${item.meaning}</p>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-word="${item.word}" data-val="know" class="touch-btn rounded-2xl font-bold text-sm border-2 ${st === "know" ? "bg-emerald-500 text-white border-emerald-500" : "bg-emerald-50 border-emerald-200"}">I know it!</button>
+              <button type="button" data-word="${item.word}" data-val="new" class="touch-btn rounded-2xl font-bold text-sm border-2 ${st === "new" ? "bg-orange-500 text-white border-orange-500" : "bg-orange-50 border-orange-200"}">New word</button>
+            </div>
+          </div>`;
+        }).join("")}</div>`;
+      } else if (state.activeTab === "video") {
+        if (!unlocked) {
+          content = `<div class="bg-white rounded-3xl border-2 p-6 text-center space-y-4" style="border-color:var(--accent-border)">
+            <h2 class="text-2xl font-black">Video Locked (${earned} / 14)</h2>
+            <p class="text-slate-600">Finish all 14 quiz questions in ${vol.volLabel} to unlock the recap &amp; NAS file guide.</p>
+            <div class="flex justify-center gap-2 flex-wrap">
+              <button type="button" data-jump="quiz" class="touch-btn px-4 rounded-2xl bg-[var(--accent)] text-white font-bold">AR Quiz</button>
+              <button type="button" data-jump="news" class="touch-btn px-4 rounded-2xl bg-slate-100 font-bold">News Check</button>
+              <button type="button" data-jump="bonus" class="touch-btn px-4 rounded-2xl bg-slate-100 font-bold">Bonus Quiz</button>
+            </div>
+          </div>`;
+        } else {
+          content = `<div class="bg-white rounded-3xl border-2 p-6 space-y-4" style="border-color:var(--accent-border)">
+            <div class="rounded-2xl bg-amber-50 border border-amber-300 p-4 font-extrabold text-amber-950">All 14 questions solved! NAS File App path: ${vol.nasHint}</div>
+            <h2 class="text-2xl font-black">${vol.videoTitle}</h2>
+            <div class="video-frame-wrap"><iframe src="https://www.youtube-nocookie.com/embed/${vol.videoId}?rel=0" allowfullscreen></iframe></div>
+            <p class="text-slate-700">${vol.summary}</p>
+          </div>`;
+        }
+      } else {
+        const list = state.activeTab === "quiz" ? vol.quiz : state.activeTab === "news" ? vol.newsCheck : vol.bonusQuiz;
+        const bucket = state.activeTab === "quiz" ? "quizAnswers" : state.activeTab === "news" ? "newsAnswers" : "bonusAnswers";
+        content = list.map(q => {
+          const rec = vs[bucket][q.id];
+          return `<div class="bg-white rounded-3xl border-2 p-5 mb-4 space-y-3" style="border-color:var(--accent-border)">
+            <div class="flex justify-between"><span class="px-3 py-1 rounded-full bg-[var(--accent)] text-white text-xs font-extrabold">${q.id} · ${q.type}</span><span class="text-xs font-bold text-slate-500">${rec && rec.solved ? "Solved ★" : "Try"}</span></div>
+            ${q.context ? `<p class="quiz-text bg-slate-50 rounded-2xl p-3">${q.context}</p>` : ""}
+            <h3 class="quiz-text text-xl font-extrabold">${q.prompt}</h3>
+            ${["A","B","C","D"].map(k => {
+              const wrong = rec && rec.wrongChoices && rec.wrongChoices.includes(k);
+              const right = rec && rec.solved && k === q.ans;
+              return `<button type="button" data-bucket="${bucket}" data-qid="${q.id}" data-choice="${k}" class="touch-btn w-full text-left rounded-2xl border-2 px-4 py-3 font-semibold ${right ? "choice-correct" : wrong ? "choice-dimmed" : "bg-white border-slate-200"}"><strong>${k}.</strong> ${q.choices[k]}</button>`;
+            }).join("")}
+            ${rec && !rec.solved && rec.wrongChoices && rec.wrongChoices.length ? `<div class="rounded-2xl bg-amber-50 border border-amber-200 p-3 font-bold text-amber-900">Hint: ${q.hint}</div>` : ""}
+          </div>`;
+        }).join("");
+      }
+
+      app.innerHTML = `
+        <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b px-4 py-3" style="border-color:var(--accent-border)">
+          <div class="max-w-5xl mx-auto flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2">
+              <button id="back-home-btn" type="button" class="touch-btn px-3 rounded-2xl bg-[var(--accent-soft)] font-bold">← Stories</button>
+              <div><div class="text-xs font-extrabold text-[var(--accent-deep)]">${vol.volLabel} · ${vol.channel}</div><div class="font-extrabold">${vol.title}</div></div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1.5 rounded-2xl bg-amber-50 border border-amber-200 font-extrabold text-sm">★ ${earned}/14</span>
+              <button id="open-parent-btn" type="button" class="touch-btn px-4 rounded-2xl bg-slate-900 text-white font-bold text-sm">Parent Log</button>
+            </div>
+          </div>
+          <div class="max-w-5xl mx-auto flex gap-2 overflow-x-auto no-scrollbar pt-3">
+            ${tabs.map(([id, lbl]) => `<button type="button" data-tab="${id}" class="touch-btn px-4 rounded-2xl font-bold text-sm whitespace-nowrap border-2 ${state.activeTab === id ? "bg-[var(--accent)] text-white border-[var(--accent)]" : "bg-white border-slate-200"}">${lbl}</button>`).join("")}
+          </div>
+        </header>
+        <main class="max-w-5xl w-full mx-auto px-4 py-5">${content}</main>`;
+
+      document.getElementById("back-home-btn").addEventListener("click", () => { state.selectedVolId = null; saveState(); render(); });
+      document.getElementById("open-parent-btn").addEventListener("click", openParentModal);
+      document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => { state.activeTab = b.dataset.tab; saveState(); render(); }));
+      document.querySelectorAll("[data-jump]").forEach(b => b.addEventListener("click", () => { state.activeTab = b.dataset.jump; saveState(); render(); }));
+      document.querySelectorAll("[data-speak]").forEach(b => b.addEventListener("click", () => speakText(b.dataset.speak)));
+      document.querySelectorAll("[data-word]").forEach(b => b.addEventListener("click", () => {
+        const cur = vs.wordStatus[b.dataset.word];
+        vs.wordStatus[b.dataset.word] = cur === b.dataset.val ? null : b.dataset.val;
+        saveState(); render();
+      }));
+      document.querySelectorAll("[data-choice]").forEach(b => b.addEventListener("click", () => {
+        const list = b.dataset.bucket === "quizAnswers" ? vol.quiz : b.dataset.bucket === "newsAnswers" ? vol.newsCheck : vol.bonusQuiz;
+        const qObj = list.find(x => x.id === b.dataset.qid);
+        if (qObj) handleChoice(vol.id, b.dataset.bucket, qObj, b.dataset.choice);
+      }));
+      qStartTime = Date.now();
+    }
+
+    function openParentModal() {
+      const body = document.getElementById("parent-modal-body");
+      body.innerHTML = `
+        <div class="space-y-2">
+          <label class="block font-extrabold text-sm text-slate-800">Apps Script 웹 앱 URL (Lucas_Minjae_Quiz_Log)</label>
+          <input id="webhook-url-input" type="url" value="${webhookUrl.replace(/"/g, "&quot;")}" class="w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm" placeholder="https://script.google.com/macros/s/.../exec" />
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button id="save-webhook-btn" type="button" class="touch-btn px-4 rounded-2xl bg-sky-600 text-white font-bold text-sm">URL 저장 &amp; 동기화</button>
+            <button id="test-webhook-btn" type="button" class="touch-btn px-4 rounded-2xl bg-slate-100 text-slate-800 font-bold text-sm">테스트 행 전송</button>
+            <button id="export-csv-btn" type="button" class="touch-btn px-4 rounded-2xl bg-emerald-600 text-white font-bold text-sm">CSV 백업</button>
+            <button id="open-reset-btn" type="button" class="touch-btn px-4 rounded-2xl bg-amber-100 text-amber-900 font-bold text-sm">진도 초기화</button>
+          </div>
+          <p class="text-xs text-slate-500">대기 중 큐: <strong>${queue.length}</strong>건 · 상태: <strong>${isWebhookConfigured(webhookUrl) ? "연결됨" : "Placeholder (배포 후 교체 필요)"}</strong></p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 divide-y">
+          ${VOLUMES.map(v => `<div class="px-4 py-3 flex justify-between text-sm"><strong>${v.volLabel} · ${v.title}</strong><span>★ ${volumeStars(v.id)} / 14</span></div>`).join("")}
+        </div>`;
+      const m = document.getElementById("parent-modal");
+      m.classList.remove("hidden"); m.classList.add("flex");
+      document.getElementById("save-webhook-btn").addEventListener("click", () => {
+        webhookUrl = document.getElementById("webhook-url-input").value.trim();
+        localStorage.setItem(WEBHOOK_KEY, webhookUrl);
+        flushQueue();
+        showToast("웹훅 URL이 저장되었습니다.");
+        openParentModal();
+      });
+      document.getElementById("test-webhook-btn").addEventListener("click", () => {
+        webhookUrl = document.getElementById("webhook-url-input").value.trim();
+        localStorage.setItem(WEBHOOK_KEY, webhookUrl);
+        if (!isWebhookConfigured(webhookUrl)) { showToast("먼저 실제 /exec URL을 입력해 주세요."); return; }
+        enqueueLog({ timestamp: new Date().toISOString(), vol: "Vol. 11", question: "TEST", word: "test", type: "Direct", firstTryCorrect: true, retries: 0, chosenAnswer: "A", correctAnswer: "A", durationSec: 1 });
+        showToast("테스트 행을 전송했습니다.");
+        openParentModal();
+      });
+      document.getElementById("export-csv-btn").addEventListener("click", () => {
+        const rows = [["Vol","Question","Solved","FirstTryCorrect"]];
+        VOLUMES.forEach(v => {
+          const vs = state.volumes[v.id];
+          ["quizAnswers","newsAnswers","bonusAnswers"].forEach(b => Object.entries(vs[b] || {}).forEach(([qid, r]) => rows.push([v.volLabel, qid, !!r.solved, r.firstTryCorrect ?? ""])));
+        });
+        const blob = new Blob([rows.map(r => r.map(x => `"${String(x).replace(/"/g,'""')}"`).join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "Lucas_Minjae_Quiz_Log_Backup.csv"; a.click();
+      });
+      document.getElementById("open-reset-btn").addEventListener("click", () => {
+        const cm = document.getElementById("reset-confirm-modal"); cm.classList.remove("hidden"); cm.classList.add("flex");
+      });
+    }
+
+    document.getElementById("close-parent-btn").addEventListener("click", () => {
+      const m = document.getElementById("parent-modal"); m.classList.add("hidden"); m.classList.remove("flex");
+    });
+    document.getElementById("cancel-reset-btn").addEventListener("click", () => {
+      const cm = document.getElementById("reset-confirm-modal"); cm.classList.add("hidden"); cm.classList.remove("flex");
+    });
+    document.getElementById("confirm-reset-btn").addEventListener("click", () => {
+      state = createEmptyState(); queue = []; saveState(); saveQueue();
+      document.getElementById("reset-confirm-modal").classList.add("hidden");
+      document.getElementById("reset-confirm-modal").classList.remove("flex");
+      document.getElementById("parent-modal").classList.add("hidden");
+      document.getElementById("parent-modal").classList.remove("flex");
+      render(); showToast("초기화되었습니다.");
+    });
+
+    render();
+    flushQueue();
+  </script>
+</body>
+</html>
