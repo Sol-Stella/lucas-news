@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>Lucas / Minjae's Real News Reader (Vol. 01–15)</title>
+  <title>Lucas / Minjae's Real News Reader</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -83,7 +83,6 @@
     const BATCH_SIZE = 5;
 
     const SPEAKER_SVG = `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>`;
-
     const VOLUMES = Array.isArray(window.ALL_VOLUMES) && window.ALL_VOLUMES.length ? window.ALL_VOLUMES : [];
 
     function buildBatches(vols) {
@@ -127,11 +126,22 @@
 
     let webhookUrl = localStorage.getItem(WEBHOOK_KEY) || DEFAULT_WEBHOOK_URL;
     let qStartTime = Date.now();
+    let flushTimer = null;
 
     function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
     function saveQueue() { localStorage.setItem(QUEUE_KEY, JSON.stringify(queue)); }
     function isWebhookConfigured(url) {
-      return typeof url === "string" && url.startsWith("https://script.google.com/macros/s/") && !url.includes("REPLACE_WITH_YOUR_DEPLOYMENT_ID");
+      return typeof url === "string" && url.startsWith("https://script.google.com/macros/s/") && url.endsWith("/exec") && !url.includes("REPLACE_WITH_YOUR_DEPLOYMENT_ID");
+    }
+
+    function resolveInitialWebhookUrl() {
+      const configured = isWebhookConfigured(DEFAULT_WEBHOOK_URL) ? DEFAULT_WEBHOOK_URL.trim() : "";
+      const saved = (localStorage.getItem(WEBHOOK_KEY) || "").trim();
+      if (configured && (!isWebhookConfigured(saved) || saved !== configured)) {
+        localStorage.setItem(WEBHOOK_KEY, configured);
+        return configured;
+      }
+      return saved || DEFAULT_WEBHOOK_URL;
     }
 
     function wordKey(bucket, word) {
@@ -148,9 +158,7 @@
       try {
         if (!("speechSynthesis" in window)) return;
         cachedVoices = window.speechSynthesis.getVoices() || [];
-        window.speechSynthesis.onvoiceschanged = () => {
-          cachedVoices = window.speechSynthesis.getVoices() || [];
-        };
+        window.speechSynthesis.onvoiceschanged = () => { cachedVoices = window.speechSynthesis.getVoices() || []; };
       } catch (e) {}
     }
     initVoices();
@@ -159,37 +167,46 @@
       const voices = (window.speechSynthesis && window.speechSynthesis.getVoices()) || cachedVoices || [];
       if (voices.length) cachedVoices = voices;
       const norm = (v) => String(v.lang || "").replace("_", "-").toLowerCase();
-      return (
-        voices.find((v) => norm(v) === "en-us") ||
-        voices.find((v) => norm(v).startsWith("en-")) ||
-        null
-      );
+      return voices.find((v) => norm(v) === "en-us") || voices.find((v) => norm(v).startsWith("en-")) || null;
     }
 
     function speakText(text) {
       try {
-        if (!("speechSynthesis" in window)) {
-          showToast("Audio is not available on this browser.");
-          return;
-        }
+        if (!("speechSynthesis" in window)) { showToast("Audio is not available on this browser."); return; }
         const synth = window.speechSynthesis;
         synth.cancel();
         const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = "en-US";
-        utter.rate = 0.85;
-        utter.pitch = 1.0;
+        utter.lang = "en-US"; utter.rate = 0.85; utter.pitch = 1.0;
         const voice = pickEnglishVoice();
         if (voice) utter.voice = voice;
         synth.speak(utter);
-      } catch (e) {
-        showToast("스피커 버튼을 한 번 더 눌러 주세요.");
+      } catch (e) { showToast("스피커 버튼을 한 번 더 눌러 주세요."); }
+    }
+
+    function enqueueLog(entry, debounceMs = 0) {
+      queue.push(entry);
+      saveQueue();
+      if (debounceMs > 0) {
+        clearTimeout(flushTimer);
+        flushTimer = setTimeout(() => flushQueue(), debounceMs);
+      } else {
+        flushQueue();
       }
     }
 
-    function enqueueLog(entry) {
-      queue.push(entry);
-      saveQueue();
-      flushQueue();
+    function sendWordCheckLog(vol, bucket, item, statusVal) {
+      enqueueLog({
+        timestamp: new Date().toISOString(),
+        vol: vol ? vol.volLabel : "",
+        question: bucket === "bonus" ? `WB_${item.label}` : `W${item.label}`,
+        word: item.word,
+        type: "WordCheck",
+        firstTryCorrect: statusVal === "know",
+        retries: 0,
+        chosenAnswer: statusVal || "cleared",
+        correctAnswer: "know",
+        durationSec: 0
+      }, 900);
     }
 
     async function flushQueue() {
@@ -223,11 +240,22 @@
       if (!Array.isArray(logs) || !logs.length) return false;
       let changed = false;
       logs.forEach((row) => {
+        const typeStr = String(row.Type || row.type || "");
         const volId = normalizeVolId(row.Vol || row.vol);
         const qNum = String(row.Question || row.question || "").trim();
         if (!volId || !qNum || !state.volumes[volId] || qNum === "TEST") return;
-        const bucket = pickBucket(qNum, row.Type || row.type);
         const vs = state.volumes[volId];
+        if (typeStr === "WordCheck" || /^W/i.test(qNum)) {
+          const chosen = String(row.ChosenAnswer || row.chosenAnswer || "");
+          const word = String(row.Word || row.word || "").trim();
+          if (word && (chosen === "know" || chosen === "new")) {
+            const bucket = qNum.toUpperCase().startsWith("WB") ? "bonus" : "main";
+            const key = wordKey(bucket, word);
+            if (vs.wordStatus[key] !== chosen) { vs.wordStatus[key] = chosen; changed = true; }
+          }
+          return;
+        }
+        const bucket = pickBucket(qNum, typeStr);
         const existing = vs[bucket][qNum];
         const retries = Number(row.Retries ?? row.retries ?? 0);
         const firstTry = String(row.FirstTryCorrect ?? row.firstTryCorrect).toUpperCase() === "TRUE";
@@ -238,7 +266,7 @@
             firstTryCorrect: existing && existing.firstTryCorrect !== null ? existing.firstTryCorrect : firstTry,
             wrongChoices: existing?.wrongChoices || [],
             attempts: Math.max(existing?.attempts || 0, retries + 1),
-            type: row.Type || row.type || "Direct",
+            type: typeStr || "Direct",
             chosenAnswer: chosen
           };
           changed = true;
@@ -337,12 +365,8 @@
               </button>`;
             }).join("")}
           </main>`;
-        document.querySelectorAll("[data-batch]").forEach(b => b.addEventListener("click", () => {
-          activeBatchKey = b.dataset.batch; render();
-        }));
-        document.querySelectorAll("[data-open-vol]").forEach(b => b.addEventListener("click", () => {
-          state.selectedVolId = b.dataset.openVol; state.activeTab = "words"; saveState(); render();
-        }));
+        document.querySelectorAll("[data-batch]").forEach(b => b.addEventListener("click", () => { activeBatchKey = b.dataset.batch; render(); }));
+        document.querySelectorAll("[data-open-vol]").forEach(b => b.addEventListener("click", () => { state.selectedVolId = b.dataset.openVol; state.activeTab = "words"; saveState(); render(); }));
         document.getElementById("open-parent-btn").addEventListener("click", guardedOpenParentModal);
         qStartTime = Date.now();
         return;
@@ -452,8 +476,15 @@
         const word = b.dataset.word;
         const key = wordKey(bucket, word);
         const cur = getWordStatus(vs, bucket, word);
-        vs.wordStatus[key] = cur === b.dataset.val ? null : b.dataset.val;
-        saveState(); render();
+        const nextVal = cur === b.dataset.val ? null : b.dataset.val;
+        vs.wordStatus[key] = nextVal;
+        saveState();
+        const itemMeta = [
+          ...vol.words.map(w => ({ bucket: "main", label: w.num, word: w.word })),
+          ...vol.bonusWords.map(bw => ({ bucket: "bonus", label: bw.id, word: bw.word }))
+        ].find(x => x.bucket === bucket && x.word === word);
+        if (itemMeta) sendWordCheckLog(vol, bucket, itemMeta, nextVal);
+        render();
       }));
       document.querySelectorAll("[data-choice]").forEach(b => b.addEventListener("click", () => {
         const list = b.dataset.bucket === "quizAnswers" ? vol.quiz : b.dataset.bucket === "newsAnswers" ? vol.newsCheck : vol.bonusQuiz;
@@ -467,10 +498,7 @@
       const savedPin = localStorage.getItem(PARENT_PIN_KEY) || DEFAULT_PARENT_PIN;
       const input = window.prompt("어머님 PIN(4자리)을 입력하세요.");
       if (input === null) return;
-      if (input.trim() !== savedPin) {
-        showToast("PIN이 일치하지 않습니다.");
-        return;
-      }
+      if (input.trim() !== savedPin) { showToast("PIN이 일치하지 않습니다."); return; }
       openParentModal();
     }
 
@@ -558,11 +586,15 @@
       render(); showToast("초기화되었습니다.");
     });
 
-    window.addEventListener("load", () => {
+    window.addEventListener("load", async () => {
       initVoices();
+      webhookUrl = resolveInitialWebhookUrl();
       render();
-      flushQueue();
-      pullQuizLogsFromSheet(webhookUrl, false, true);
+      if (isWebhookConfigured(webhookUrl)) {
+        await flushQueue();
+        const pulled = await pullQuizLogsFromSheet(webhookUrl, false, true);
+        if (pulled) { localStorage.removeItem(RESET_TS_KEY); render(); }
+      }
     });
   </script>
 </body>
