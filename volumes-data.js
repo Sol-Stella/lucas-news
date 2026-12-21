@@ -656,7 +656,7 @@ window.ALL_VOLUMES = [
       { id: "B1", target: "illness", skill: "Synonym", type: "Bonus", context: "An <u>illness</u>.", prompt: "<u>Illness</u> means ---.", choices: { A: "holiday", B: "tie", C: "game", D: "sickness" }, ans: "D", hint: "sickness" },
       { id: "B2", target: "laptop", skill: "Direct", type: "Bonus", context: "His <u>laptop</u>.", prompt: "<u>Laptop</u> is ---.", choices: { A: "hat", B: "small computer you carry", C: "box", D: "shoes" }, ans: "B", hint: "portable" },
       { id: "B3", target: "notify", skill: "Paraphrase", type: "Bonus", context: "<u>Notify</u> teacher.", prompt: "<u>Notify</u> means ---.", choices: { A: "tell someone", B: "hide", C: "sleep", D: "draw" }, ans: "A", hint: "alert" },
-      { id: "B4", target: "Video Check!", skill: "Video Check!", type: "Bonus", context: "In the hall.", prompt: "What do kids say?", choices: { A: "Run", B: "Cook", C: "Hi, AV Howard!", D: "Lights off" }, ans: "C", hint: "Friendly greeting." }
+      { id: "B4", target: "Video Check!", skill: "Video Check!", type: "Bonus", context: "In the hall.", prompt: "What do kids say?", choices: { A: "Run", B: "Cook", C: "Hi, AV Howard!", D: "Lights off" }, ans: "C", hint: "Friendly greeting." },
 
   {
     id: "vol16", volLabel: "Vol. 16", theme: "sky", channel: "BBC Newsround",
