@@ -657,6 +657,228 @@ window.ALL_VOLUMES = [
       { id: "B2", target: "laptop", skill: "Direct", type: "Bonus", context: "His <u>laptop</u>.", prompt: "<u>Laptop</u> is ---.", choices: { A: "hat", B: "small computer you carry", C: "box", D: "shoes" }, ans: "B", hint: "portable" },
       { id: "B3", target: "notify", skill: "Paraphrase", type: "Bonus", context: "<u>Notify</u> teacher.", prompt: "<u>Notify</u> means ---.", choices: { A: "tell someone", B: "hide", C: "sleep", D: "draw" }, ans: "A", hint: "alert" },
       { id: "B4", target: "Video Check!", skill: "Video Check!", type: "Bonus", context: "In the hall.", prompt: "What do kids say?", choices: { A: "Run", B: "Cook", C: "Hi, AV Howard!", D: "Lights off" }, ans: "C", hint: "Friendly greeting." }
+
+  {
+    id: "vol16", volLabel: "Vol. 16", theme: "sky", channel: "BBC Newsround",
+    videoId: "3pIMiONHHL4", videoTitle: "It's Important for me to sign with Santa - The Deaf Village Winter Wonderland",
+    nasHint: "/네트워크 저장공간/SATURDAYTNAS200/media/Lucas/Newsletter/ (파일 앱에서 재생)",
+    summary: "At the Deaf Village Winter Wonderland in Blackburn, everyone including Santa and the elves uses British Sign Language so deaf kids can share their wishes.",
+    title: "Can Santa Use Sign Language?",
+    words: [
+      { num: 1, word: "communicate", pos: "verb", meaning: "to share ideas or feelings with someone", hint: "Syn: talk / express" },
+      { num: 2, word: "gesture", pos: "noun", meaning: "a hand or body movement that shows meaning", hint: "Also: sign language" },
+      { num: 3, word: "request", pos: "verb", meaning: "to ask for something politely", hint: "Syn: ask for" },
+      { num: 4, word: "custom", pos: "noun", meaning: "a tradition people do at special times", hint: "Also: holiday habit" },
+      { num: 5, word: "imagine", pos: "verb", meaning: "to picture something in your mind", hint: "Also: pretend" },
+      { num: 6, word: "deaf", pos: "adj.", meaning: "unable to hear or able to hear very little", hint: "Opp: hearing" },
+      { num: 7, word: "roast", pos: "verb", meaning: "to cook food over or near a fire", hint: "Also: marshmallows" },
+      { num: 8, word: "letter", pos: "noun", meaning: "a written message sent to someone", hint: "Also: note" }
+    ],
+    quiz: [
+      { id: "Q1", target: "communicate", type: "Direct", context: "Deaf kids <u>communicate</u> using their hands.", prompt: "What does <u>communicate</u> mean?", choices: { A: "To share ideas or feelings", B: "To bake a pie", C: "To hide a toy", D: "To tie shoes" }, ans: "A", hint: "share ideas" },
+      { id: "Q2", target: "gesture", type: "Paraphrase", context: "A wave is a friendly <u>gesture</u>.", prompt: "What is a <u>gesture</u>?", choices: { A: "A loud bell", B: "A hand or body move with meaning", C: "A warm coat", D: "A snow track" }, ans: "B", hint: "hand movement" },
+      { id: "Q3", target: "request", type: "Blank", context: "One child makes a _____ for a Frozen gift.", prompt: "Choose the best word to fill in the blank.", choices: { A: "letter", B: "custom", C: "request", D: "gesture" }, ans: "C", hint: "ask for something" },
+      { id: "Q4", target: "custom", type: "Synonym", context: "Sending letters is a winter <u>custom</u>.", prompt: "Another word for <u>custom</u> is ---.", choices: { A: "tradition", B: "engine", C: "ticket", D: "basket" }, ans: "A", hint: "holiday habit" },
+      { id: "Q5", target: "imagine", type: "Inference", context: "Kids <u>imagine</u> what Santa's workshop looks like.", prompt: "To <u>imagine</u> means to ---.", choices: { A: "wash dishes", B: "picture it in your mind", C: "lock a door", D: "count coins" }, ans: "B", hint: "in your mind" },
+      { id: "Q6", target: "deaf", type: "Direct", context: "Some <u>deaf</u> kids use sign language to talk.", prompt: "What does <u>deaf</u> mean?", choices: { A: "Very sleepy", B: "Unable to hear or hearing very little", C: "Too tall", D: "Always hungry" }, ans: "B", hint: "hearing" },
+      { id: "Q7", target: "roast", type: "Blank", context: "Kids _____ marshmallows over a warm fire.", prompt: "Choose the best word to fill in the blank.", choices: { A: "roast", B: "request", C: "imagine", D: "promise" }, ans: "A", hint: "cook over fire" },
+      { id: "Q8", target: "letter", type: "Paraphrase", context: "Kids write a <u>letter</u> to Santa.", prompt: "What is a <u>letter</u>?", choices: { A: "A written message to someone", B: "A toy train", C: "A cold drink", D: "A tree branch" }, ans: "A", hint: "written note" }
+    ],
+    newsCheck: [
+      { id: "Q9", skill: "Key Detail", type: "News Check", context: "", prompt: "How do some deaf kids talk to Santa?", choices: { A: "They use sign language", B: "They ring a bell", C: "They ride a train", D: "They paint a fence" }, ans: "A", hint: "Hands and face." },
+      { id: "Q10", skill: "Cause & Effect", type: "News Check", context: "", prompt: "Why is sign language helpful for deaf kids?", choices: { A: "It melts snow", B: "It lets them share wishes clearly", C: "It bakes cookies", D: "It fixes lights" }, ans: "B", hint: "Clear communication." }
+    ],
+    retell: ["Kids visit Deaf Village in Blackburn", "Everyone including Santa uses sign language", "Deaf kids roast marshmallows and ask for gifts"],
+    bonusWords: [
+      { id: "B1", word: "gift", pos: "noun", meaning: "something you give to someone", hint: "Syn: present" },
+      { id: "B2", word: "transform", pos: "verb", meaning: "to change completely into something new", hint: "Also: magical scene" },
+      { id: "B3", word: "cozy", pos: "adj.", meaning: "warm, comfortable, and safe", hint: "Also: next to a fire" },
+      { id: "B4", word: "village", pos: "noun", meaning: "a small community where people gather", hint: "Also: Deaf Village" }
+    ],
+    bonusQuiz: [
+      { id: "B1", target: "gift", type: "Bonus", context: "A wrapped <u>gift</u> sits under the tree.", prompt: "Another word for <u>gift</u> is ---.", choices: { A: "present", B: "shovel", C: "ladder", D: "cloud" }, ans: "A", hint: "give to someone" },
+      { id: "B2", target: "transform", type: "Bonus", context: "Workers <u>transform</u> the room into a Winter Wonderland.", prompt: "To <u>transform</u> means to ---.", choices: { A: "hide", B: "change into something new", C: "freeze", D: "sweep" }, ans: "B", hint: "change completely" },
+      { id: "B3", target: "cozy", type: "Bonus", context: "Kids sit by a <u>cozy</u> fire in Santa's grotto.", prompt: "What does <u>cozy</u> mean?", choices: { A: "Warm and comfortable", B: "Wet and windy", C: "Cold and hard", D: "Loud and sharp" }, ans: "A", hint: "warm fire" },
+      { id: "B4", target: "Video Check!", type: "Bonus", context: "Deaf Village Winter Wonderland.", prompt: "Which town is the Deaf Village Winter Wonderland in?", choices: { A: "Blackburn", B: "Sydney", C: "Toronto", D: "Seoul" }, ans: "A", hint: "Check the start of the video." }
+    ]
+  },
+  {
+    id: "vol17", volLabel: "Vol. 17", theme: "peach", channel: "BBC Newsround",
+    videoId: "LszwCUz-H2s", videoTitle: "Who invented Lego?",
+    nasHint: "/네트워크 저장공간/SATURDAYTNAS200/media/Lucas/Newsletter/ (파일 앱에서 재생)",
+    summary: "LEGO started in Denmark in 1932 making wooden toys like a duck, and later patented the 1958 plastic brick still used today.",
+    title: "How Did LEGO Toys Change?",
+    words: [
+      { num: 1, word: "evolve", pos: "verb", meaning: "to change and grow over time", hint: "Syn: develop" },
+      { num: 2, word: "material", pos: "noun", meaning: "what something is made from", hint: "Also: wood or plastic" },
+      { num: 3, word: "connect", pos: "verb", meaning: "to join pieces together", hint: "Opp: separate" },
+      { num: 4, word: "design", pos: "verb", meaning: "to plan how something looks and works", hint: "Also: build plan" },
+      { num: 5, word: "durable", pos: "adj.", meaning: "strong and able to last a long time", hint: "Opp: fragile" },
+      { num: 6, word: "wooden", pos: "adj.", meaning: "made of wood", hint: "Also: tree material" },
+      { num: 7, word: "bricks", pos: "noun", meaning: "small blocks used to build things", hint: "Also: building pieces" },
+      { num: 8, word: "different", pos: "adj.", meaning: "not the same", hint: "Opp: same" }
+    ],
+    quiz: [
+      { id: "Q1", target: "evolve", type: "Direct", context: "Toy makers <u>evolve</u> their ideas over years.", prompt: "What does <u>evolve</u> mean?", choices: { A: "Change and grow over time", B: "Go to sleep", C: "Drop a cup", D: "Turn off lights" }, ans: "A", hint: "change over time" },
+      { id: "Q2", target: "material", type: "Blank", context: "Plastic is a strong _____ used for toys.", prompt: "Choose the best word to fill in the blank.", choices: { A: "song", B: "material", C: "dream", D: "bridge" }, ans: "B", hint: "made from" },
+      { id: "Q3", target: "connect", type: "Synonym", context: "New bricks <u>connect</u> tightly.", prompt: "Another word for <u>connect</u> is ---.", choices: { A: "break", B: "join", C: "melt", D: "lose" }, ans: "B", hint: "put together" },
+      { id: "Q4", target: "design", type: "Paraphrase", context: "Engineers <u>design</u> better bricks.", prompt: "To <u>design</u> means to ---.", choices: { A: "plan how it works", B: "eat lunch", C: "sweep sand", D: "nap late" }, ans: "A", hint: "plan and make" },
+      { id: "Q5", target: "durable", type: "Inference", context: "The 1958 bricks stayed together in a <u>durable</u> way.", prompt: "A <u>durable</u> toy is ---.", choices: { A: "strong and long-lasting", B: "made of paper", C: "very wet", D: "invisible" }, ans: "A", hint: "lasts long" },
+      { id: "Q6", target: "wooden", type: "Direct", context: "Early LEGO made a <u>wooden</u> duck.", prompt: "What is a <u>wooden</u> toy?", choices: { A: "Made of wood", B: "Made of ice", C: "Made of air", D: "A loud horn" }, ans: "A", hint: "wood" },
+      { id: "Q7", target: "bricks", type: "Blank", context: "Kids stack _____ to build towers.", prompt: "Choose the best word to fill in the blank.", choices: { A: "bricks", B: "clouds", C: "rivers", D: "shoes" }, ans: "A", hint: "building blocks" },
+      { id: "Q8", target: "different", type: "Paraphrase", context: "The duck was <u>different</u> from bricks.", prompt: "If two things are <u>different</u>, they are ---.", choices: { A: "not the same", B: "identical twins", C: "in one jar", D: "sleeping" }, ans: "A", hint: "not alike" }
+    ],
+    newsCheck: [
+      { id: "Q9", skill: "Key Detail", type: "News Check", context: "", prompt: "What did LEGO make long ago?", choices: { A: "Wooden toys like a duck", B: "Space rockets", C: "Paper boats", D: "Glass clocks" }, ans: "A", hint: "Check the first panel." },
+      { id: "Q10", skill: "Cause & Effect", type: "News Check", context: "", prompt: "Why did LEGO make the 1958 brick?", choices: { A: "So bricks stayed together better", B: "To make soup", C: "To fly kites", D: "To paint walls" }, ans: "A", hint: "Stronger fit." }
+    ],
+    retell: ["Started in Denmark in 1932 with wooden toys", "Made plastic binding bricks in 1949", "Patented the 1958 brick still used today"],
+    bonusWords: [
+      { id: "B1", word: "plastic", pos: "noun", meaning: "material used for bottles and toys", hint: "Also: molded" },
+      { id: "B2", word: "invent", pos: "verb", meaning: "to create something new for the first time", hint: "Also: 1958 brick" },
+      { id: "B3", word: "carpenter", pos: "noun", meaning: "a worker who builds things out of wood", hint: "Also: Ole Kirk Christiansen" },
+      { id: "B4", word: "patent", pos: "verb", meaning: "to protect a new idea from being copied", hint: "Also: official right" }
+    ],
+    bonusQuiz: [
+      { id: "B1", target: "plastic", type: "Bonus", context: "Many toys use <u>plastic</u>.", prompt: "What is <u>plastic</u>?", choices: { A: "A material for bottles and toys", B: "A bird nest", C: "A rain cloud", D: "A song" }, ans: "A", hint: "man-made material" },
+      { id: "B2", target: "invent", type: "Bonus", context: "LEGO helped <u>invent</u> interlocking bricks.", prompt: "To <u>invent</u> means to ---.", choices: { A: "create something new", B: "erase", C: "spill", D: "fold" }, ans: "A", hint: "first time" },
+      { id: "B3", target: "carpenter", type: "Bonus", context: "A master <u>carpenter</u> started the company.", prompt: "What does a <u>carpenter</u> do?", choices: { A: "Builds things with wood", B: "Flies airplanes", C: "Cooks pasta", D: "Fixes teeth" }, ans: "A", hint: "wood worker" },
+      { id: "B4", target: "Video Check!", type: "Bonus", context: "LEGO origin.", prompt: "What does the Danish name 'Leg Godt' mean?", choices: { A: "Play well", B: "Run fast", C: "Build tall", D: "Sleep tight" }, ans: "A", hint: "Check the video at 0:49." }
+    ]
+  },
+  {
+    id: "vol18", volLabel: "Vol. 18", theme: "mint", channel: "Behind the News",
+    videoId: "tgJWAjIfiaA", videoTitle: "Human-Powered Vehicles",
+    nasHint: "/네트워크 저장공간/SATURDAYTNAS200/media/Lucas/Newsletter/ (파일 앱에서 재생)",
+    summary: "Students in Victoria race pedal-powered cars in a 24-hour race, training on bikes, steering with sticks, and working as a team.",
+    title: "How Can Kids Get Ready to Race?",
+    words: [
+      { num: 1, word: "cooperate", pos: "verb", meaning: "to work together toward a goal", hint: "Syn: team up" },
+      { num: 2, word: "endurance", pos: "noun", meaning: "the power to keep going for a long time", hint: "Also: 24-hour race" },
+      { num: 3, word: "prepare", pos: "verb", meaning: "to get ready ahead of time", hint: "Syn: practice" },
+      { num: 4, word: "repair", pos: "verb", meaning: "to fix something that is broken", hint: "Syn: mend" },
+      { num: 5, word: "anxious", pos: "adj.", meaning: "feeling nervous or a little scared", hint: "Syn: worried" },
+      { num: 6, word: "riders", pos: "noun", meaning: "people who ride bikes or pedal cars", hint: "Also: racers" },
+      { num: 7, word: "track", pos: "noun", meaning: "a path made for racing", hint: "Also: race loop" },
+      { num: 8, word: "flat", pos: "adj.", meaning: "having little or no air inside", hint: "Also: flat tire" }
+    ],
+    quiz: [
+      { id: "Q1", target: "cooperate", type: "Direct", context: "Teammates <u>cooperate</u> during the race.", prompt: "What does <u>cooperate</u> mean?", choices: { A: "Work together as a team", B: "Sleep through lunch", C: "Drop the wheel", D: "Close the track" }, ans: "A", hint: "work together" },
+      { id: "Q2", target: "endurance", type: "Paraphrase", context: "A 24-hour race takes strong <u>endurance</u>.", prompt: "What is <u>endurance</u>?", choices: { A: "Keeping going for a long time", B: "A paint brush", C: "A paper hat", D: "A tiny spoon" }, ans: "A", hint: "long time" },
+      { id: "Q3", target: "prepare", type: "Blank", context: "Kids _____ on bikes before the big race.", prompt: "Choose the best word to fill in the blank.", choices: { A: "prepare", B: "freeze", C: "borrow", D: "whisper" }, ans: "A", hint: "get ready" },
+      { id: "Q4", target: "repair", type: "Synonym", context: "Racers <u>repair</u> flat tires fast.", prompt: "Another word for <u>repair</u> is ---.", choices: { A: "fix", B: "lose", C: "burn", D: "fold" }, ans: "A", hint: "mend" },
+      { id: "Q5", target: "anxious", type: "Inference", context: "A rider feels <u>anxious</u> at the start line.", prompt: "Someone who feels <u>anxious</u> is ---.", choices: { A: "nervous or worried", B: "fast asleep", C: "made of stone", D: "eating soup" }, ans: "A", hint: "worried" },
+      { id: "Q6", target: "riders", type: "Direct", context: "The <u>riders</u> push pedals to move.", prompt: "Who are <u>riders</u>?", choices: { A: "People riding bikes or race cars", B: "Store clerks", C: "Bakers", D: "Painters" }, ans: "A", hint: "racers" },
+      { id: "Q7", target: "track", type: "Blank", context: "Teams drive around the _____ many times.", prompt: "Choose the best word to fill in the blank.", choices: { A: "track", B: "pillow", C: "envelope", D: "teapot" }, ans: "A", hint: "racing path" },
+      { id: "Q8", target: "flat", type: "Paraphrase", context: "A <u>flat</u> tire needs air.", prompt: "A <u>flat</u> tire has ---.", choices: { A: "little or no air inside", B: "extra candy", C: "bright feathers", D: "loud music" }, ans: "A", hint: "no air" }
+    ],
+    newsCheck: [
+      { id: "Q9", skill: "Key Detail", type: "News Check", context: "", prompt: "How long does the race go on?", choices: { A: "For 24 hours", B: "For 5 minutes", C: "For 1 hour", D: "For 1 week" }, ans: "A", hint: "Check the second panel." },
+      { id: "Q10", skill: "Cause & Effect", type: "News Check", context: "", prompt: "What helps a rider who feels scared before the race?", choices: { A: "Talking with friends", B: "Hiding the car", C: "Skipping practice", D: "Popping tires" }, ans: "A", hint: "Team support." }
+    ],
+    retell: ["Students train on push bikes and in cars", "Steer with sticks and pedal without stopping", "Race 24 hours in South Australia"],
+    bonusWords: [
+      { id: "B1", word: "pedal", pos: "noun", meaning: "foot part that moves a bike", hint: "Also: push with foot" },
+      { id: "B2", word: "steer", pos: "verb", meaning: "to guide where a vehicle goes", hint: "Also: steering sticks" },
+      { id: "B3", word: "confidence", pos: "noun", meaning: "feeling sure that you can do well", hint: "Also: leadership" },
+      { id: "B4", word: "maintenance", pos: "noun", meaning: "taking care of tools or vehicles so they work", hint: "Also: fixing brakes" }
+    ],
+    bonusQuiz: [
+      { id: "B1", target: "pedal", type: "Bonus", context: "Riders push each <u>pedal</u>.", prompt: "What is a <u>pedal</u>?", choices: { A: "A part you push with your foot", B: "A soup bowl", C: "A winter coat", D: "A book cover" }, ans: "A", hint: "foot part" },
+      { id: "B2", target: "steer", type: "Bonus", context: "Two sticks help riders <u>steer</u> the car.", prompt: "To <u>steer</u> means to ---.", choices: { A: "guide which way it goes", B: "stop breathing", C: "paint wheels", D: "take a nap" }, ans: "A", hint: "turn left or right" },
+      { id: "B3", target: "confidence", type: "Bonus", context: "Racing helped the student grow <u>confidence</u>.", prompt: "What is <u>confidence</u>?", choices: { A: "Feeling sure you can do well", B: "Being lost", C: "A flat tire", D: "A loud bell" }, ans: "A", hint: "believe in yourself" },
+      { id: "B4", target: "Video Check!", type: "Bonus", context: "Human-Powered Vehicles.", prompt: "What do the kids use inside the car to turn?", choices: { A: "Two steering sticks", B: "A boat sail", C: "A horse rope", D: "A computer mouse" }, ans: "A", hint: "Check the inside of the car." }
+    ]
+  },
+  {
+    id: "vol19", volLabel: "Vol. 19", theme: "lavender", channel: "Behind the News",
+    videoId: "vPHDU2_M7G4", videoTitle: "Food Standards",
+    nasHint: "/네트워크 저장공간/SATURDAYTNAS200/media/Lucas/Newsletter/ (파일 앱에서 재생)",
+    summary: "Food standards require clear labels showing ingredients and origin, and tests investigate whether products like tomatoes match their claims.",
+    title: "What Is on a Food Label?",
+    words: [
+      { num: 1, word: "verify", pos: "verb", meaning: "to check if something is true", hint: "Syn: test / confirm" },
+      { num: 2, word: "accurate", pos: "adj.", meaning: "correct and without mistakes", hint: "Opp: wrong" },
+      { num: 3, word: "origin", pos: "noun", meaning: "where something comes from", hint: "Also: country source" },
+      { num: 4, word: "hazard", pos: "noun", meaning: "a danger that can make people sick", hint: "Also: germs or nuts" },
+      { num: 5, word: "contaminate", pos: "verb", meaning: "to make food dirty or unsafe", hint: "Also: germs get in" },
+      { num: 6, word: "tested", pos: "verb", meaning: "checked carefully to find out more", hint: "Also: lab check" },
+      { num: 7, word: "wrong", pos: "adj.", meaning: "not right or not true", hint: "Opp: right" },
+      { num: 8, word: "germs", pos: "noun", meaning: "tiny things that can make people sick", hint: "Also: wash hands" }
+    ],
+    quiz: [
+      { id: "Q1", target: "verify", type: "Direct", context: "Reporters <u>verify</u> where tomatoes grow.", prompt: "What does <u>verify</u> mean?", choices: { A: "Check if something is true", B: "Eat dessert", C: "Fold a shirt", D: "Ring a bell" }, ans: "A", hint: "check truth" },
+      { id: "Q2", target: "accurate", type: "Synonym", context: "Labels should be <u>accurate</u>.", prompt: "Another word for <u>accurate</u> is ---.", choices: { A: "correct", B: "noisy", C: "purple", D: "melted" }, ans: "A", hint: "no mistakes" },
+      { id: "Q3", target: "origin", type: "Blank", context: "A food label can show the _____ of tomatoes.", prompt: "Choose the best word to fill in the blank.", choices: { A: "origin", B: "pillow", C: "ladder", D: "whisper" }, ans: "A", hint: "where it comes from" },
+      { id: "Q4", target: "hazard", type: "Paraphrase", context: "Hidden nuts can be a <u>hazard</u>.", prompt: "What is a <u>hazard</u>?", choices: { A: "A danger that can hurt people", B: "A happy song", C: "A clean spoon", D: "A sunny park" }, ans: "A", hint: "danger" },
+      { id: "Q5", target: "contaminate", type: "Inference", context: "Dirty hands can <u>contaminate</u> snacks.", prompt: "To <u>contaminate</u> food means to ---.", choices: { A: "make it dirty or unsafe", B: "wrap it in ribbon", C: "cool it with ice", D: "read it aloud" }, ans: "A", hint: "make unsafe" },
+      { id: "Q6", target: "tested", type: "Direct", context: "A news team <u>tested</u> tomato food.", prompt: "What does <u>tested</u> mean here?", choices: { A: "Checked to find out more", B: "Threw on the roof", C: "Painted green", D: "Sold for toys" }, ans: "A", hint: "lab check" },
+      { id: "Q7", target: "wrong", type: "Blank", context: "Some companies said the news was _____.", prompt: "Choose the best word to fill in the blank.", choices: { A: "wrong", B: "tall", C: "round", D: "quiet" }, ans: "A", hint: "not right" },
+      { id: "Q8", target: "germs", type: "Paraphrase", context: "<u>Germs</u> can spread in dirty places.", prompt: "What are <u>germs</u>?", choices: { A: "Tiny things that can make people sick", B: "Big trucks", C: "Warm blankets", D: "Paper stars" }, ans: "A", hint: "tiny microbes" }
+    ],
+    newsCheck: [
+      { id: "Q9", skill: "Key Detail", type: "News Check", context: "", prompt: "What do food labels tell us?", choices: { A: "What is in food and where it comes from", B: "How fast a car drives", C: "Which movie wins", D: "How to tie skates" }, ans: "A", hint: "Check the label panel." },
+      { id: "Q10", skill: "Cause & Effect", type: "News Check", context: "", prompt: "Why can missing nut labels be risky?", choices: { A: "Some people get sick from nuts", B: "Boxes turn blue", C: "Spoons melt", D: "Doors lock" }, ans: "A", hint: "Allergy safety." }
+    ],
+    retell: ["Labels must show ingredients and origin", "Tests checked tomato labels in Australia", "Authorities inspect businesses for safety"],
+    bonusWords: [
+      { id: "B1", word: "ingredients", pos: "noun", meaning: "the foods used to make a dish or product", hint: "Also: on food labels" },
+      { id: "B2", word: "allergy", pos: "noun", meaning: "when a food makes your body sick", hint: "Also: nuts" },
+      { id: "B3", word: "inspect", pos: "verb", meaning: "look closely at something", hint: "Syn: examine" },
+      { id: "B4", word: "standards", pos: "noun", meaning: "official rules that keep food safe", hint: "Also: food laws" }
+    ],
+    bonusQuiz: [
+      { id: "B1", target: "ingredients", type: "Bonus", context: "Labels list the <u>ingredients</u> inside.", prompt: "What are <u>ingredients</u>?", choices: { A: "Foods used to make a dish", B: "Metal coins", C: "Snow boots", D: "Toy drums" }, ans: "A", hint: "what's inside" },
+      { id: "B2", target: "allergy", type: "Bonus", context: "People with a nut <u>allergy</u> must read labels.", prompt: "Why do people check for an <u>allergy</u>?", choices: { A: "A food could make them sick", B: "It makes boxes shine", C: "It plays music", D: "It cooks faster" }, ans: "A", hint: "stay safe" },
+      { id: "B3", target: "inspect", type: "Bonus", context: "Regulators <u>inspect</u> food businesses.", prompt: "To <u>inspect</u> means to ---.", choices: { A: "look closely at", B: "throw away", C: "sing to", D: "bury" }, ans: "A", hint: "look closely" },
+      { id: "B4", target: "Video Check!", type: "Bonus", context: "Food Standards.", prompt: "Which rule tells companies to label what is inside food?", choices: { A: "Food standards (it is the law)", B: "Sports rules", C: "Movie ratings", D: "Bus schedules" }, ans: "A", hint: "Check the video at 0:55." }
+    ]
+  },
+  {
+    id: "vol20", volLabel: "Vol. 20", theme: "sky", channel: "BBC Newsround",
+    videoId: "xdqHOWTQU_o", videoTitle: "How to Recycle Tech: Find Hidden Treasure!",
+    nasHint: "/네트워크 저장공간/SATURDAYTNAS200/media/Lucas/Newsletter/ (파일 앱에서 재생)",
+    summary: "UK kids hunt for old electricals like phones and Christmas lights to recover precious metals like copper, gold, and lithium and prevent battery fires.",
+    title: "What Can We Do With Old Phones?",
+    words: [
+      { num: 1, word: "conserve", pos: "verb", meaning: "to save and protect useful things", hint: "Syn: save" },
+      { num: 2, word: "reuse", pos: "verb", meaning: "to use old parts again for new things", hint: "Also: recycle" },
+      { num: 3, word: "prevent", pos: "verb", meaning: "to stop something bad from happening", hint: "Syn: avoid" },
+      { num: 4, word: "component", pos: "noun", meaning: "a piece that makes up a machine", hint: "Syn: part" },
+      { num: 5, word: "discard", pos: "verb", meaning: "to throw away as trash", hint: "Opp: keep" },
+      { num: 6, word: "metal", pos: "noun", meaning: "a strong material used for tools or wire", hint: "Also: copper / gold" },
+      { num: 7, word: "batteries", pos: "noun", meaning: "small objects that give power", hint: "Also: power cells" },
+      { num: 8, word: "recycle", pos: "verb", meaning: "to make old things into new things", hint: "Also: green bin" }
+    ],
+    quiz: [
+      { id: "Q1", target: "conserve", type: "Direct", context: "Recycling helps <u>conserve</u> metal.", prompt: "What does <u>conserve</u> mean?", choices: { A: "Save and protect useful things", B: "Break glass", C: "Lose keys", D: "Skip dinner" }, ans: "A", hint: "save" },
+      { id: "Q2", target: "reuse", type: "Synonym", context: "People <u>reuse</u> working phone parts.", prompt: "Another word for <u>reuse</u> is ---.", choices: { A: "use again", B: "melt away", C: "hide forever", D: "dig up" }, ans: "A", hint: "again" },
+      { id: "Q3", target: "prevent", type: "Blank", context: "Safe sorting can _____ trash fires.", prompt: "Choose the best word to fill in the blank.", choices: { A: "prevent", B: "borrow", C: "paint", D: "whisper" }, ans: "A", hint: "stop bad events" },
+      { id: "Q4", target: "component", type: "Paraphrase", context: "A battery is a key <u>component</u>.", prompt: "What is a <u>component</u>?", choices: { A: "A part that makes up something", B: "A snow cone", C: "A bedtime story", D: "A garden fence" }, ans: "A", hint: "part" },
+      { id: "Q5", target: "discard", type: "Inference", context: "Do not <u>discard</u> old batteries in normal bins.", prompt: "To <u>discard</u> means to ---.", choices: { A: "throw away as trash", B: "polish gold", C: "plant seeds", D: "read aloud" }, ans: "A", hint: "throw out" },
+      { id: "Q6", target: "metal", type: "Direct", context: "Phones have useful <u>metal</u> inside.", prompt: "What is <u>metal</u>?", choices: { A: "A material used for spoons or wires", B: "A cloud", C: "A puppy", D: "A blanket" }, ans: "A", hint: "material" },
+      { id: "Q7", target: "batteries", type: "Blank", context: "Old phones hold _____ that give power.", prompt: "Choose the best word to fill in the blank.", choices: { A: "batteries", B: "cookies", C: "hats", D: "flowers" }, ans: "A", hint: "power" },
+      { id: "Q8", target: "recycle", type: "Paraphrase", context: "Kids <u>recycle</u> lights and phones.", prompt: "To <u>recycle</u> means to ---.", choices: { A: "make old things into new things", B: "burn paper", C: "sleep late", D: "lock gates" }, ans: "A", hint: "new things" }
+    ],
+    newsCheck: [
+      { id: "Q9", skill: "Key Detail", type: "News Check", context: "", prompt: "What can kids recycle in the story?", choices: { A: "Phones, lights, and batteries", B: "Only ice cream", C: "Sand castles", D: "Tree trunks" }, ans: "A", hint: "Check the bottom panel." },
+      { id: "Q10", skill: "Cause & Effect", type: "News Check", context: "", prompt: "Why can batteries in the trash be dangerous?", choices: { A: "They can start fires", B: "They turn into cake", C: "They float away", D: "They sing songs" }, ans: "A", hint: "Fire risk." }
+    ],
+    retell: ["Old tech hides precious metals", "Trash batteries caused over 1,000 UK fires", "Recycle anything with a plug, battery, or cable"],
+    bonusWords: [
+      { id: "B1", word: "electricals", pos: "noun", meaning: "things with a plug, battery, or cable", hint: "Also: phones & hairdryers" },
+      { id: "B2", word: "precious", pos: "adj.", meaning: "very valuable and worth saving", hint: "Also: gold & copper" },
+      { id: "B3", word: "cable", pos: "noun", meaning: "a wire that carries power to a device", hint: "Also: charger cord" },
+      { id: "B4", word: "recover", pos: "verb", meaning: "get back useful materials", hint: "Also: reuse" }
+    ],
+    bonusQuiz: [
+      { id: "B1", target: "electricals", type: "Bonus", context: "Old <u>electricals</u> can be recycled.", prompt: "What are <u>electricals</u>?", choices: { A: "Items with a plug, battery, or cable", B: "Mud pies", C: "Paper clips", D: "Wooden spoons" }, ans: "A", hint: "plugs & cables" },
+      { id: "B2", target: "precious", type: "Bonus", context: "Phones hold <u>precious</u> metals like gold.", prompt: "What does <u>precious</u> mean?", choices: { A: "Very valuable and worth saving", B: "Very loud", C: "Cheap and broken", D: "Wet and soft" }, ans: "A", hint: "valuable" },
+      { id: "B3", target: "recover", type: "Bonus", context: "Labs <u>recover</u> copper from wires.", prompt: "To <u>recover</u> means to ---.", choices: { A: "get back useful materials", B: "drop into mud", C: "forget", D: "break" }, ans: "A", hint: "get back" },
+      { id: "B4", target: "Video Check!", type: "Bonus", context: "Hidden Treasure Hunt.", prompt: "About how much of old electronics can be recycled into new products?", choices: { A: "About 75%", B: "Only 5%", C: "0%", D: "About 10%" }, ans: "A", hint: "Check the video at 1:14." }
+    ]
+  }
+
     ]
   }
 ];
