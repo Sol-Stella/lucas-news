@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Daily Why News</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f0f9ff; --surface: #ffffff; --ink: #0f172a; --muted: #475569;
+      --accent: #0284c7; --accent-soft: #e0f2fe; --accent-border: #7dd3fc; --accent-deep: #0369a1;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background-color: var(--bg); color: var(--ink);
+      -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none;
+      margin: 0; padding: 0; overflow-x: hidden;
+    }
+    .theme-sky { --bg: #f0f9ff; --accent: #0284c7; --accent-soft: #e0f2fe; --accent-border: #7dd3fc; --accent-deep: #0369a1; }
+    .theme-peach { --bg: #fff7ed; --accent: #ea580c; --accent-soft: #ffedd5; --accent-border: #fdba74; --accent-deep: #c2410c; }
+    .theme-mint { --bg: #ecfdf5; --accent: #059669; --accent-soft: #d1fae5; --accent-border: #6ee7b7; --accent-deep: #047857; }
+    .theme-lavender { --bg: #f5f3ff; --accent: #7c3aed; --accent-soft: #ede9fe; --accent-border: #c4b5fd; --accent-deep: #6d28d9; }
+    .touch-btn { min-height: 48px; touch-action: manipulation; user-select: none; transition: transform 0.12s ease; }
+    .touch-btn:active { transform: scale(0.98); }
+    .quiz-text u { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; text-decoration-color: var(--accent); font-weight: 800; color: var(--accent-deep); }
+    .choice-dimmed { opacity: 0.48; background-color: #f1f5f9 !important; border-color: #cbd5e1 !important; pointer-events: none; }
+    .choice-correct { background-color: #fef3c7 !important; border-color: #f59e0b !important; box-shadow: 0 6px 18px rgba(245, 158, 11, 0.22); }
+    .choice-saved-wrong { background-color: #fffbeb !important; border-color: #f59e0b !important; color: #92400e !important; box-shadow: 0 5px 16px rgba(245, 158, 11, 0.16); }
+    .video-frame-wrap { position: relative; width: 100%; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 1.25rem; background: #0f172a; }
+    .video-frame-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .is-hidden { display: none !important; }
+  </style>
+  <script src="./app-config.js"></script>
+  <script src="./volumes-data.js"></script>
+</head>
+<body class="theme-sky min-h-screen antialiased">
+  <div id="app" class="min-h-screen flex flex-col"></div>
+
+  <div id="parent-modal" class="is-hidden fixed inset-0 z-50 items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4" role="dialog" aria-modal="true" style="display:none;">
+    <div class="bg-white w-full max-w-3xl max-h-[90vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-slate-200">
+      <div class="flex items-center justify-between px-6 py-4 bg-slate-50 border-b border-slate-200">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900">어머님용 학습 기록장 &amp; Google Sheets 웹훅</h2>
+          <p class="text-sm text-slate-500 mt-0.5">Lucas_Minjae_Quiz_Log 자동 전송 · 시트 동기화 · CSV 백업</p>
+        </div>
+        <button id="close-parent-btn" type="button" class="touch-btn px-4 rounded-2xl bg-slate-200 text-slate-800 font-bold text-base shrink-0">닫기</button>
+      </div>
+      <div id="parent-modal-body" class="p-6 overflow-y-auto space-y-6"></div>
+    </div>
+  </div>
+
+  <div id="reset-confirm-modal" class="is-hidden fixed inset-0 z-[60] items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4" role="dialog" aria-modal="true" style="display:none;">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl p-6 border border-slate-200 text-center space-y-4">
+      <h3 class="text-lg font-extrabold text-slate-900">모든 진도를 초기화할까요?</h3>
+      <p class="text-sm text-slate-600 leading-relaxed">이 기기의 localStorage에 저장된 별, 단어 체크, 대기 큐가 삭제됩니다.</p>
+      <div class="flex gap-3 pt-2">
+        <button id="cancel-reset-btn" type="button" class="touch-btn flex-1 rounded-2xl bg-slate-100 text-slate-800 font-bold">취소</button>
+        <button id="confirm-reset-btn" type="button" class="touch-btn flex-1 rounded-2xl bg-amber-500 text-white font-bold">초기화하기</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] pointer-events-none opacity-0 transition-opacity duration-200">
+    <div id="toast-inner" class="px-5 py-3 rounded-2xl bg-slate-900 text-white font-bold text-sm shadow-xl"></div>
+  </div>
+
+  <script>
+    const APP_CFG = window.APP_CONFIG || {};
+    const DEFAULT_WEBHOOK_URL = APP_CFG.webhookUrl || "https://script.google.com/macros/s/REPLACE_WITH_YOUR_DEPLOYMENT_ID/exec";
+    const DEFAULT_PARENT_PIN = /^\d{4}$/.test(String(APP_CFG.parentPin || "").trim()) ? String(APP_CFG.parentPin).trim() : "1234";
+
+    const WEBHOOK_KEY = "lm_news_webhook_url_v1";
+    const QUEUE_KEY = "lm_news_pending_queue_v1";
+    const STORAGE_KEY = "lucas_minjae_news_reader_v1";
+    const SYNC_KEY = "lucas_minjae_sheet_last_sync_v1";
+    const RESET_TS_KEY = "lucas_minjae_local_reset_v1";
+    const PARENT_PIN_KEY = "lm_parent_pin_v1";
+    const BATCH_SIZE = 5;
+
+    const SPEAKER_SVG = `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>`;
+    const VOLUMES = Array.isArray(window.ALL_VOLUMES) && window.ALL_VOLUMES.length ? window.ALL_VOLUMES : [];
+
+    function showModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove("is-hidden");
+      el.style.display = "flex";
+    }
+
+    function hideModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add("is-hidden");
+      el.style.display = "none";
+    }
+
+    function buildBatches(vols) {
+      const out = [];
+      for (let i = 0; i < vols.length; i += BATCH_SIZE) {
+        const items = vols.slice(i, i + BATCH_SIZE);
+        const start = String(i + 1).padStart(2, "0");
+        const end = String(i + items.length).padStart(2, "0");
+        out.push({ key: `${start}-${end}`, label: `Vol. ${start}–${end}`, items });
+      }
+      return out;
+    }
+
+    const BATCHES = buildBatches(VOLUMES);
+    let activeBatchKey = BATCHES.some(b => b.key === "16-20") ? "16-20" : (BATCHES.some(b => b.key === "11-15") ? "11-15" : (BATCHES[BATCHES.length - 1]?.key || "01-05"));
+
+    function createEmptyState() {
+      const volumes = {};
+      VOLUMES.forEach(v => {
+        volumes[v.id] = { wordStatus: {}, quizAnswers: {}, newsAnswers: {}, bonusAnswers: {} };
+      });
+      return { selectedVolId: null, activeTab: "words", volumes };
+    }
+
+    let state = (() => {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        const base = createEmptyState();
+        if (parsed && parsed.volumes) {
+          VOLUMES.forEach(v => { if (parsed.volumes[v.id]) base.volumes[v.id] = { ...base.volumes[v.id], ...parsed.volumes[v.id] }; });
+          base.selectedVolId = parsed.selectedVolId || null;
+          base.activeTab = parsed.activeTab || "words";
+        }
+        return base;
+      } catch { return createEmptyState(); }
+    })();
+
+    let queue = (() => {
+      try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]"); } catch { return []; }
+    })();
+
+    let webhookUrl = localStorage.getItem(WEBHOOK_KEY) || DEFAULT_WEBHOOK_URL;
+    let flushTimer = null;
+
+    // Unified 14-question Round 1 -> Retry Round 2+ session state per volume
+    const roundSessions = {};
+
+    function getUnifiedQuestions(vol) {
+      const qList = (vol.quiz || []).map(q => ({ ...q, _bucket: "quizAnswers" }));
+      const nList = (vol.newsCheck || []).map(q => ({ ...q, _bucket: "newsAnswers" }));
+      const bList = (vol.bonusQuiz || []).map(q => ({ ...q, _bucket: "bonusAnswers" }));
+      return [...qList, ...nList, ...bList];
+    }
+
+    function getOrCreateRoundSession(vol) {
+      const vs = state.volumes[vol.id];
+      const allQs = getUnifiedQuestions(vol);
+      const allIds = allQs.map(q => q.id);
+      const alreadySolved = new Set(
+        allQs.filter(q => vs[q._bucket] && vs[q._bucket][q.id] && vs[q._bucket][q.id].solved).map(q => q.id)
+      );
+
+      if (!roundSessions[vol.id]) {
+        const remainingIds = allIds.filter(id => !alreadySolved.has(id));
+        const isFresh = alreadySolved.size === 0;
+        roundSessions[vol.id] = {
+          round: isFresh ? 1 : 2,
+          queue: remainingIds.length ? remainingIds : allIds.slice(),
+          index: 0,
+          firstTryRight: allQs.filter(q => vs[q._bucket]?.[q.id]?.firstTryCorrect === true).length,
+          rescuedSet: alreadySolved,
+          missedThisRound: [],
+          answeredChoice: null,
+          answeredRight: null,
+          clueShown: false,
+          roundDone: remainingIds.length === 0 && allIds.length > 0,
+          qStartTime: Date.now(),
+          roundOutcomes: {}
+        };
+      }
+      return roundSessions[vol.id];
+    }
+
+    function startNextRetryRound(vol) {
+      const sess = getOrCreateRoundSession(vol);
+      if (!sess.missedThisRound.length) return;
+      sess.round += 1;
+      sess.queue = sess.missedThisRound.slice();
+      sess.missedThisRound = [];
+      sess.index = 0;
+      sess.answeredChoice = null;
+      sess.answeredRight = null;
+      sess.clueShown = sess.round >= 3;
+      sess.roundDone = false;
+      sess.qStartTime = Date.now();
+      sess.roundOutcomes = {};
+      render();
+    }
+
+    function restartUnifiedQuiz(vol) {
+      const vs = state.volumes[vol.id];
+      vs.quizAnswers = {};
+      vs.newsAnswers = {};
+      vs.bonusAnswers = {};
+      saveState();
+      const allIds = getUnifiedQuestions(vol).map(q => q.id);
+      roundSessions[vol.id] = {
+        round: 1,
+        queue: allIds,
+        index: 0,
+        firstTryRight: 0,
+        rescuedSet: new Set(),
+        missedThisRound: [],
+        answeredChoice: null,
+        answeredRight: null,
+        clueShown: false,
+        roundDone: false,
+        qStartTime: Date.now(),
+        roundOutcomes: {}
+      };
+      render();
+    }
+
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function saveQueue() { localStorage.setItem(QUEUE_KEY, JSON.stringify(queue)); }
+    function isWebhookConfigured(url) {
+      return typeof url === "string" && url.startsWith("https://script.google.com/macros/s/") && url.endsWith("/exec") && !url.includes("REPLACE_WITH_YOUR_DEPLOYMENT_ID");
+    }
+
+    function resolveInitialWebhookUrl() {
+      const configured = isWebhookConfigured(DEFAULT_WEBHOOK_URL) ? DEFAULT_WEBHOOK_URL.trim() : "";
+      const saved = (localStorage.getItem(WEBHOOK_KEY) || "").trim();
+      if (configured && (!isWebhookConfigured(saved) || saved !== configured)) {
+        localStorage.setItem(WEBHOOK_KEY, configured);
+        return configured;
+      }
+      return saved || DEFAULT_WEBHOOK_URL;
+    }
+
+    function wordKey(bucket, word) {
+      return `${bucket || "main"}::${String(word || "").trim().toLowerCase()}`;
+    }
+
+    function getWordStatus(vs, bucket, word) {
+      if (!vs || !vs.wordStatus) return null;
+      const lower = String(word || "").trim().toLowerCase();
+      return vs.wordStatus[wordKey(bucket, word)] ?? vs.wordStatus[word] ?? vs.wordStatus[lower] ?? null;
+    }
+
+    let cachedVoices = [];
+    function initVoices() {
+      try {
+        if (!("speechSynthesis" in window)) return;
+        cachedVoices = window.speechSynthesis.getVoices() || [];
+        window.speechSynthesis.onvoiceschanged = () => { cachedVoices = window.speechSynthesis.getVoices() || []; };
+      } catch (e) {}
+    }
+    initVoices();
+
+    function pickEnglishVoice() {
+      const voices = (window.speechSynthesis && window.speechSynthesis.getVoices()) || cachedVoices || [];
+      if (voices.length) cachedVoices = voices;
+      const norm = (v) => String(v.lang || "").replace("_", "-").toLowerCase();
+      return voices.find((v) => norm(v) === "en-us") || voices.find((v) => norm(v).startsWith("en-")) || null;
+    }
+
+    function speakText(text) {
+      try {
+        if (!("speechSynthesis" in window)) { showToast("Audio is not available on this browser."); return; }
+        const synth = window.speechSynthesis;
+        synth.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "en-US"; utter.rate = 0.9; utter.pitch = 1.0;
+        const voice = pickEnglishVoice();
+        if (voice) utter.voice = voice;
+        synth.speak(utter);
+      } catch (e) { showToast("스피커 버튼을 한 번 더 눌러 주세요."); }
+    }
+
+    function speakWordExplanation(item) {
+      if (!item) return;
+      const parts = [
+        item.word,
+        item.pos ? `(${item.pos})` : "",
+        item.meaning ? `means ${item.meaning}.` : "",
+        item.hint ? item.hint.replace(/^(Opp|Syn|Group|Also):\s*/i, "Hint: ") : ""
+      ].filter(Boolean);
+      speakText(parts.join(" "));
+    }
+
+    function enqueueLog(entry, debounceMs = 0) {
+      queue.push(entry);
+      saveQueue();
+      if (debounceMs > 0) {
+        clearTimeout(flushTimer);
+        flushTimer = setTimeout(() => flushQueue(), debounceMs);
+      } else {
+        flushQueue();
+      }
+    }
+
+    function sendWordCheckLog(vol, bucket, item, statusVal) {
+      enqueueLog({
+        timestamp: new Date().toISOString(),
+        vol: vol ? vol.volLabel : "",
+        question: bucket === "bonus" ? `WB_${item.label}` : `W${item.label}`,
+        word: item.word,
+        type: "WordCheck",
+        firstTryCorrect: statusVal === "know",
+        retries: 0,
+        chosenAnswer: statusVal || "cleared",
+        correctAnswer: "know",
+        durationSec: 0
+      }, 0);
+    }
+
+    async function flushQueue() {
+      if (!queue.length || !isWebhookConfigured(webhookUrl)) return;
+      const batch = queue.slice();
+      try {
+        await fetch(webhookUrl, {
+          method: "POST", mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(batch)
+        });
+        queue = queue.slice(batch.length);
+        saveQueue();
+      } catch (err) { console.warn("Queue deferred:", err); }
+    }
+
+    function normalizeVolId(volStr) {
+      const m = String(volStr || "").match(/(\d+)/);
+      return m ? "vol" + Number(m[1]) : "";
+    }
+
+    function pickBucket(qNum, typeStr) {
+      const q = String(qNum || "").toUpperCase();
+      const t = String(typeStr || "");
+      if (q.startsWith("B") || t.includes("Bonus") || t.includes("Video Check")) return "bonusAnswers";
+      if (q === "Q9" || q === "Q10" || t.includes("News Check")) return "newsAnswers";
+      return "quizAnswers";
+    }
+
+    function mergeLogsIntoState(logs) {
+      if (!Array.isArray(logs) || !logs.length) return false;
+      let changed = false;
+      logs.forEach((row) => {
+        const typeStr = String(row.Type || row.type || "").trim();
+        const typeLower = typeStr.toLowerCase();
+        const volId = normalizeVolId(row.Vol || row.vol);
+        const qNum = String(row.Question || row.question || "").trim();
+        if (!volId || !qNum || !state.volumes[volId] || qNum === "TEST") return;
+        const vs = state.volumes[volId];
+
+        if (typeLower === "wordcheck" || /^W/i.test(qNum)) {
+          const chosen = String(row.ChosenAnswer || row.chosenAnswer || "").trim().toLowerCase();
+          const word = String(row.Word || row.word || "").trim();
+          if (word) {
+            const bucket = qNum.toUpperCase().startsWith("WB") ? "bonus" : "main";
+            const key = wordKey(bucket, word);
+            if (chosen === "know" || chosen === "new") {
+              if (vs.wordStatus[key] !== chosen) { vs.wordStatus[key] = chosen; changed = true; }
+            } else if (chosen === "cleared") {
+              if (vs.wordStatus[key] !== null) { vs.wordStatus[key] = null; changed = true; }
+            }
+          }
+          return;
+        }
+
+        const bucket = pickBucket(qNum, typeStr);
+        const existing = vs[bucket][qNum];
+        const retries = Number(row.Retries ?? row.retries ?? 0);
+        const firstTry = String(row.FirstTryCorrect ?? row.firstTryCorrect).toUpperCase() === "TRUE";
+        const chosen = String(row.ChosenAnswer ?? row.chosenAnswer ?? "").trim().toUpperCase();
+        const correctAns = String(row.CorrectAnswer ?? row.correctAnswer ?? "").trim().toUpperCase();
+        const isRowCorrect = (chosen && correctAns && chosen === correctAns) || (firstTry && retries === 0);
+
+        const prevWrong = Array.isArray(existing?.wrongChoices) ? existing.wrongChoices.slice() : [];
+        if (chosen && correctAns && chosen !== correctAns && !prevWrong.includes(chosen)) {
+          prevWrong.push(chosen);
+        }
+
+        const nextSolved = Boolean(existing?.solved || isRowCorrect);
+        const nextFirstTry = existing && existing.firstTryCorrect !== null ? existing.firstTryCorrect : firstTry;
+        const nextAttempts = Math.max(existing?.attempts || 0, retries + 1);
+        const nextChosen = chosen || existing?.chosenAnswer || "";
+
+        if (
+          !existing ||
+          existing.solved !== nextSolved ||
+          existing.firstTryCorrect !== nextFirstTry ||
+          existing.attempts !== nextAttempts ||
+          existing.chosenAnswer !== nextChosen ||
+          prevWrong.length !== (existing.wrongChoices?.length || 0)
+        ) {
+          vs[bucket][qNum] = {
+            solved: nextSolved,
+            firstTryCorrect: nextFirstTry,
+            wrongChoices: prevWrong,
+            attempts: nextAttempts,
+            type: typeStr || existing?.type || "Direct",
+            chosenAnswer: nextChosen
+          };
+          changed = true;
+        }
+      });
+      if (changed) { saveState(); render(); }
+      return changed;
+    }
+
+    async function pullQuizLogsFromSheet(url, showMsg, isAutoSync) {
+      const targetUrl = url || webhookUrl;
+      if (!isWebhookConfigured(targetUrl)) return false;
+      if (isAutoSync && localStorage.getItem(RESET_TS_KEY)) return false;
+      try {
+        const sep = targetUrl.includes("?") ? "&" : "?";
+        const res = await fetch(`${targetUrl}${sep}limit=1000`, { redirect: "follow" });
+        if (!res.ok) return false;
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.logs)) {
+          const changed = mergeLogsIntoState(data.logs);
+          localStorage.setItem(SYNC_KEY, new Date().toISOString());
+          if (showMsg) showToast(changed ? "시트 기록을 불러왔습니다." : "최신 상태입니다.");
+          return true;
+        }
+      } catch (e) {
+        console.warn("Sheet pull skipped:", e);
+        if (showMsg) showToast("시트 불러오기에 실패했습니다.");
+      }
+      return false;
+    }
+
+    function volumeStars(volId) {
+      const vs = state.volumes[volId];
+      if (!vs) return 0;
+      return ["quizAnswers", "newsAnswers", "bonusAnswers"].reduce((sum, k) =>
+        sum + Object.values(vs[k] || {}).filter(x => x && x.solved).length, 0);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      document.getElementById("toast-inner").textContent = msg;
+      t.classList.remove("opacity-0");
+      setTimeout(() => t.classList.add("opacity-0"), 2200);
+    }
+
+    function handleUnifiedChoice(vol, qObj, chosenKey) {
+      const sess = getOrCreateRoundSession(vol);
+      if (sess.answeredChoice !== null || sess.roundDone) return;
+
+      const vs = state.volumes[vol.id];
+      const bucket = qObj._bucket || pickBucket(qObj.id, qObj.type);
+      const rec = vs[bucket][qObj.id] || { solved: false, firstTryCorrect: null, wrongChoices: [], attempts: 0, type: qObj.type };
+
+      const isFirstRound = sess.round === 1;
+      const isRight = chosenKey === qObj.ans;
+      const elapsedSec = Math.max(1, Math.round((Date.now() - sess.qStartTime) / 1000));
+
+      rec.attempts += 1;
+      if (rec.firstTryCorrect === null) rec.firstTryCorrect = isRight;
+      if (isRight) {
+        rec.solved = true;
+        sess.rescuedSet.add(qObj.id);
+        if (isFirstRound) sess.firstTryRight += 1;
+        sess.roundOutcomes[qObj.id] = "right";
+      } else {
+        if (!rec.wrongChoices.includes(chosenKey)) rec.wrongChoices.push(chosenKey);
+        sess.missedThisRound.push(qObj.id);
+        sess.roundOutcomes[qObj.id] = "saved";
+      }
+      rec.chosenAnswer = chosenKey;
+      vs[bucket][qObj.id] = rec;
+      saveState();
+
+      sess.answeredChoice = chosenKey;
+      sess.answeredRight = isRight;
+
+      enqueueLog({
+        timestamp: new Date().toISOString(),
+        vol: vol.volLabel,
+        question: qObj.id,
+        word: qObj.target || qObj.skill || "",
+        type: qObj.type,
+        firstTryCorrect: isFirstRound && isRight,
+        retries: Math.max(0, sess.round - 1),
+        chosenAnswer: chosenKey,
+        correctAnswer: qObj.ans,
+        durationSec: elapsedSec
+      });
+      render();
+    }
+
+    function renderUnifiedQuiz(vol) {
+      const allQs = getUnifiedQuestions(vol);
+      const totalQ = allQs.length || 14;
+      const sess = getOrCreateRoundSession(vol);
+
+      if (sess.roundDone) {
+        const missedCount = sess.missedThisRound.length;
+        if (missedCount > 0) {
+          return `
+            <div class="max-w-3xl mx-auto bg-white rounded-3xl border-2 p-7 text-center space-y-5" style="border-color:var(--accent-border)">
+              <div class="text-5xl">🎯</div>
+              <h2 class="text-2xl font-black">${sess.round === 1 ? "Round 1 Complete!" : `Retry Round ${sess.round} Complete!`}</h2>
+              <p class="text-slate-600 font-semibold">
+                ${sess.round === 1
+                  ? `You solved ${sess.firstTryRight} of ${totalQ} on your first try. Now let's rescue the ${missedCount} saved question(s)!`
+                  : `Great progress! ${missedCount} question(s) left to rescue.`}
+              </p>
+              <div class="grid grid-cols-3 gap-3">
+                <div class="rounded-2xl bg-slate-50 border p-3"><div class="text-2xl font-black">${sess.firstTryRight}/${totalQ}</div><div class="text-xs font-bold text-slate-500">First-Try</div></div>
+                <div class="rounded-2xl bg-slate-50 border p-3"><div class="text-2xl font-black">★ ${sess.rescuedSet.size}/${totalQ}</div><div class="text-xs font-bold text-slate-500">Rescued</div></div>
+                <div class="rounded-2xl bg-slate-50 border p-3"><div class="text-2xl font-black">${missedCount}</div><div class="text-xs font-bold text-slate-500">Left</div></div>
+              </div>
+              <div class="flex flex-wrap justify-center gap-3">
+                <button type="button" data-action="start-retry" class="touch-btn px-6 rounded-2xl bg-[var(--accent)] text-white font-black">Try Missed Questions Again (${missedCount}) →</button>
+                <button type="button" data-tab="words" class="touch-btn px-5 rounded-2xl bg-slate-100 font-bold">Check Word Book</button>
+              </div>
+            </div>`;
+        }
+        return `
+          <div class="max-w-3xl mx-auto bg-white rounded-3xl border-2 p-7 text-center space-y-5" style="border-color:var(--accent-border)">
+            <div class="text-5xl">🏆</div>
+            <h2 class="text-2xl font-black">${vol.volLabel} All 14 Rescued!</h2>
+            <p class="text-slate-600 font-semibold">Video is now unlocked! First-Try: ${sess.firstTryRight}/${totalQ} · Finished in Round ${sess.round}</p>
+            <div class="flex flex-wrap justify-center gap-3">
+              <button type="button" data-tab="video" class="touch-btn px-6 rounded-2xl bg-amber-500 text-white font-black">Watch Video (Unlocked!) →</button>
+              <button type="button" data-action="restart-quiz" class="touch-btn px-5 rounded-2xl bg-slate-100 font-bold">Play 14 Again</button>
+            </div>
+          </div>`;
+      }
+
+      const qId = sess.queue[sess.index];
+      const qObj = allQs.find(x => x.id === qId) || allQs[0];
+      const isAnswered = sess.answeredChoice !== null;
+      const dotsHtml = sess.queue.map((id, idx) => {
+        const cls = idx === sess.index ? "bg-[var(--accent)] scale-125" : (sess.roundOutcomes[id] === "right" ? "bg-emerald-500" : (sess.roundOutcomes[id] === "saved" ? "bg-amber-400" : "bg-slate-200"));
+        return `<span class="inline-block w-3 h-3 rounded-full ${cls}"></span>`;
+      }).join("");
+
+      let clueHtml = "";
+      if (sess.round >= 2 && qObj.hint) {
+        if (sess.clueShown) {
+          clueHtml = `<div class="rounded-2xl bg-sky-50 border border-sky-200 p-3 text-sm font-bold text-sky-900">💡 Clue: ${qObj.hint}</div>`;
+        } else if (!isAnswered) {
+          clueHtml = `<button type="button" data-action="show-clue" class="touch-btn px-4 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 text-sm font-extrabold">💡 Need a Clue?</button>`;
+        }
+      }
+
+      const choicesHtml = ["A", "B", "C", "D"].map(k => {
+        let cls = "bg-white border-slate-200";
+        if (isAnswered) {
+          if (k === sess.answeredChoice) {
+            cls = sess.answeredRight ? "choice-correct" : "choice-saved-wrong";
+          } else {
+            cls = "choice-dimmed";
+          }
+        }
+        return `<button type="button" data-unified-qid="${qObj.id}" data-choice="${k}" ${isAnswered ? "disabled" : ""} class="touch-btn w-full text-left rounded-2xl border-2 px-4 py-3 font-semibold ${cls}"><strong>${k}.</strong> ${qObj.choices[k]}</button>`;
+      }).join("");
+
+      const isLast = sess.index + 1 >= sess.queue.length;
+      const feedbackHtml = isAnswered
+        ? `<div class="rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 ${sess.answeredRight ? "bg-emerald-50 border-2 border-emerald-300 text-emerald-900" : "bg-amber-50 border-2 border-amber-300 text-amber-900"}">
+            <div class="font-extrabold">${sess.answeredRight ? (sess.round === 1 ? "★ Great job!" : "★ Rescued!") : "Saved for a second try later! Let's keep going."}</div>
+            <button type="button" data-action="next-question" class="touch-btn px-5 rounded-2xl bg-[var(--accent)] text-white font-black">${isLast ? "See Round Results →" : "Next →"}</button>
+          </div>`
+        : "";
+
+      return `
+        <div class="max-w-3xl mx-auto space-y-4">
+          <div class="bg-white rounded-2xl border-2 px-4 py-3 flex items-center justify-between gap-2 flex-wrap" style="border-color:var(--accent-border)">
+            <span class="px-3 py-1 rounded-full text-xs font-black ${sess.round > 1 ? "bg-amber-100 text-amber-900" : "bg-[var(--accent-soft)] text-[var(--accent-deep)]"}">${sess.round === 1 ? `Round 1 · Q ${sess.index + 1} / ${sess.queue.length}` : `Retry Round ${sess.round} · ${sess.index + 1} / ${sess.queue.length}`}</span>
+            <div class="flex items-center gap-1.5 flex-wrap">${dotsHtml}</div>
+            <span class="text-xs font-extrabold text-slate-600">★ ${sess.rescuedSet.size} / ${totalQ}</span>
+          </div>
+          <div class="bg-white rounded-3xl border-2 p-6 space-y-4" style="border-color:var(--accent-border)">
+            <div class="flex justify-between items-center"><span class="px-3 py-1 rounded-full bg-[var(--accent)] text-white text-xs font-extrabold">${qObj.id} · ${qObj.type}</span><span class="text-xs font-bold text-slate-500">14-Q Unified Round</span></div>
+            ${qObj.context ? `<p class="quiz-text bg-slate-50 rounded-2xl p-3">${qObj.context}</p>` : ""}
+            <h3 class="quiz-text text-xl font-extrabold">${qObj.prompt}</h3>
+            ${clueHtml}
+            <div class="space-y-2.5">${choicesHtml}</div>
+            ${feedbackHtml}
+          </div>
+        </div>`;
+    }
+
+    function render() {
+      const app = document.getElementById("app");
+      if (!state.selectedVolId) {
+        document.body.className = "theme-sky min-h-screen antialiased";
+        const total = VOLUMES.reduce((s, v) => s + volumeStars(v.id), 0);
+        const curBatch = BATCHES.find(b => b.key === activeBatchKey) || BATCHES[0] || { items: [] };
+        app.innerHTML = `
+          <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-sky-100 px-4 py-3">
+            <div class="max-w-5xl mx-auto flex items-center justify-between gap-2 flex-wrap">
+              <h1 class="text-xl sm:text-2xl font-black text-slate-900">Daily Why News</h1>
+              <div class="flex items-center gap-2">
+                <span class="px-3 py-1.5 rounded-2xl bg-amber-50 border border-amber-200 font-extrabold text-sm">★ ${total} / ${VOLUMES.length * 14}</span>
+                <span class="px-3 py-1.5 rounded-2xl bg-slate-100 font-bold text-xs">Queue: ${queue.length}</span>
+                <button id="open-parent-btn" type="button" class="touch-btn px-4 rounded-2xl bg-slate-900 text-white font-bold text-sm">🔒 Parent Log</button>
+              </div>
+            </div>
+            <div class="max-w-5xl mx-auto flex gap-2 overflow-x-auto no-scrollbar pt-3">
+              ${BATCHES.map(b => `<button type="button" data-batch="${b.key}" class="touch-btn px-4 rounded-2xl font-bold text-sm whitespace-nowrap border-2 ${activeBatchKey === b.key ? "bg-sky-600 text-white border-sky-600" : "bg-white border-slate-200"}">${b.label}</button>`).join("")}
+            </div>
+          </header>
+          <main class="max-w-5xl w-full mx-auto px-4 py-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${curBatch.items.map(v => {
+              const earned = volumeStars(v.id);
+              return `<button type="button" data-open-vol="${v.id}" class="touch-btn text-left rounded-3xl border-2 border-slate-200 bg-white p-5 shadow-sm hover:border-sky-400">
+                <div class="flex justify-between items-center mb-2"><span class="px-3 py-1 rounded-full bg-sky-100 text-sky-900 text-xs font-extrabold">${v.volLabel}</span><span class="text-xs font-bold text-slate-500">${v.channel}</span></div>
+                <div class="text-xl font-extrabold text-slate-900 mb-3">${v.title}</div>
+                <div class="text-sm font-bold text-amber-600">★ ${earned} / 14 · ${earned === 14 ? "Video Unlocked" : "Video Locked"}</div>
+              </button>`;
+            }).join("")}
+          </main>`;
+        document.querySelectorAll("[data-batch]").forEach(b => b.addEventListener("click", () => { activeBatchKey = b.dataset.batch; render(); }));
+        document.querySelectorAll("[data-open-vol]").forEach(b => b.addEventListener("click", () => { state.selectedVolId = b.dataset.openVol; state.activeTab = "words"; saveState(); render(); }));
+        document.getElementById("open-parent-btn").addEventListener("click", guardedOpenParentModal);
+        return;
+      }
+
+      const vol = VOLUMES.find(v => v.id === state.selectedVolId) || VOLUMES[0];
+      const vs = state.volumes[vol.id];
+      const earned = volumeStars(vol.id);
+      const unlocked = earned === 14;
+      document.body.className = `theme-${vol.theme} min-h-screen antialiased`;
+
+      const tabs = [
+        ["words", "Word Book"],
+        ["quiz", "All 14 Quiz (Round 1+)"],
+        ["video", unlocked ? "Video (Open!)" : `Video (${earned}/14)`]
+      ];
+
+      let content = "";
+      if (state.activeTab === "words") {
+        const wordItems = [
+          ...vol.words.map(w => ({ bucket: "main", label: w.num, word: w.word, meaning: w.meaning, pos: w.pos || "", hint: w.hint || "" })),
+          ...vol.bonusWords.map(b => ({ bucket: "bonus", label: b.id, word: b.word, meaning: b.meaning, pos: b.pos || "", hint: b.hint || "" }))
+        ];
+        content = `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">${wordItems.map(item => {
+          const st = getWordStatus(vs, item.bucket, item.word);
+          return `<div class="bg-white rounded-3xl border-2 p-4 space-y-3" style="border-color:var(--accent-border)">
+            <div class="flex justify-between items-start gap-2">
+              <div>
+                <span class="text-xs font-extrabold text-[var(--accent-deep)]">#${item.label}${item.pos ? ` · ${item.pos}` : ""}</span>
+                <div class="text-2xl font-black">${item.word}</div>
+              </div>
+              <button type="button" data-speak="${item.word}" aria-label="Hear ${item.word}" class="touch-btn w-12 h-12 rounded-2xl bg-[var(--accent-soft)] hover:bg-sky-100 text-[var(--accent-deep)] flex items-center justify-center shrink-0 border" style="border-color:var(--accent-border)">${SPEAKER_SVG}</button>
+            </div>
+            <div class="bg-slate-50 rounded-2xl p-3 flex items-start justify-between gap-2">
+              <p class="text-slate-700 text-sm sm:text-base leading-snug">${item.meaning}</p>
+              <button type="button" data-speak-exp-bucket="${item.bucket}" data-speak-exp-word="${item.word}" aria-label="Hear explanation for ${item.word}" class="touch-btn shrink-0 px-3 min-h-[38px] rounded-xl bg-white border border-slate-200 text-[var(--accent-deep)] text-xs font-extrabold flex items-center gap-1 hover:bg-sky-50">
+                ${SPEAKER_SVG.replace("w-5 h-5", "w-4 h-4")}<span>설명 다시 듣기</span>
+              </button>
+            </div>
+            ${item.hint ? `<p class="text-xs font-bold text-[var(--accent-deep)] px-1">${item.hint}</p>` : ""}
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-word-bucket="${item.bucket}" data-word="${item.word}" data-val="know" class="touch-btn rounded-2xl font-bold text-sm border-2 ${st === "know" ? "bg-emerald-500 text-white border-emerald-500" : "bg-emerald-50 border-emerald-200"}">I know it!</button>
+              <button type="button" data-word-bucket="${item.bucket}" data-word="${item.word}" data-val="new" class="touch-btn rounded-2xl font-bold text-sm border-2 ${st === "new" ? "bg-orange-500 text-white border-orange-500" : "bg-orange-50 border-orange-200"}">New word</button>
+            </div>
+          </div>`;
+        }).join("")}</div>
+        <div class="text-center mt-6"><button type="button" data-tab="quiz" class="touch-btn px-6 rounded-2xl bg-[var(--accent)] text-white font-black">Start All 14 Quiz (Round 1) →</button></div>`;
+      } else if (state.activeTab === "video") {
+        if (!unlocked) {
+          content = `<div class="bg-white rounded-3xl border-2 p-6 text-center space-y-4" style="border-color:var(--accent-border)">
+            <h2 class="text-2xl font-black">Video Locked (${earned} / 14)</h2>
+            <p class="text-slate-600">Rescue all 14 questions (Q1–Q10 + B1–B4) in ${vol.volLabel} to unlock the video.</p>
+            <button type="button" data-tab="quiz" class="touch-btn px-5 rounded-2xl bg-[var(--accent)] text-white font-bold">Go to All 14 Quiz</button>
+          </div>`;
+        } else {
+          content = `<div class="bg-white rounded-3xl border-2 p-6 space-y-4" style="border-color:var(--accent-border)">
+            <div class="rounded-2xl bg-amber-50 border border-amber-300 p-4 font-extrabold text-amber-950">All 14 questions rescued! NAS File App path: ${vol.nasHint}</div>
+            <h2 class="text-2xl font-black">${vol.videoTitle}</h2>
+            <div class="video-frame-wrap"><iframe src="https://www.youtube-nocookie.com/embed/${vol.videoId}?rel=0" allowfullscreen></iframe></div>
+            <p class="text-slate-700">${vol.summary}</p>
+          </div>`;
+        }
+      } else {
+        content = renderUnifiedQuiz(vol);
+      }
+
+      app.innerHTML = `
+        <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b px-4 py-3" style="border-color:var(--accent-border)">
+          <div class="max-w-5xl mx-auto flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2">
+              <button id="back-home-btn" type="button" class="touch-btn px-3 rounded-2xl bg-[var(--accent-soft)] font-bold">← Stories</button>
+              <div><div class="text-xs font-extrabold text-[var(--accent-deep)]">${vol.volLabel} · ${vol.channel}</div><div class="font-extrabold">${vol.title}</div></div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1.5 rounded-2xl bg-amber-50 border border-amber-200 font-extrabold text-sm">★ ${earned}/14</span>
+              <button id="open-parent-btn" type="button" class="touch-btn px-4 rounded-2xl bg-slate-900 text-white font-bold text-sm">🔒 Parent Log</button>
+            </div>
+          </div>
+          <div class="max-w-5xl mx-auto flex gap-2 overflow-x-auto no-scrollbar pt-3">
+            ${tabs.map(([id, lbl]) => `<button type="button" data-tab="${id}" class="touch-btn px-4 rounded-2xl font-bold text-sm whitespace-nowrap border-2 ${state.activeTab === id ? "bg-[var(--accent)] text-white border-[var(--accent)]" : "bg-white border-slate-200"}">${lbl}</button>`).join("")}
+          </div>
+        </header>
+        <main class="max-w-5xl w-full mx-auto px-4 py-5">${content}</main>`;
+
+      document.getElementById("back-home-btn").addEventListener("click", () => { state.selectedVolId = null; saveState(); render(); });
+      document.getElementById("open-parent-btn").addEventListener("click", guardedOpenParentModal);
+      document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => { state.activeTab = b.dataset.tab; saveState(); render(); }));
+      document.querySelectorAll("[data-speak]").forEach(b => b.addEventListener("click", () => speakText(b.dataset.speak)));
+      document.querySelectorAll("[data-speak-exp-word]").forEach(b => b.addEventListener("click", () => {
+        const bucket = b.dataset.speakExpBucket;
+        const word = b.dataset.speakExpWord;
+        const allItems = [
+          ...vol.words.map(w => ({ bucket: "main", label: w.num, word: w.word, meaning: w.meaning, pos: w.pos || "", hint: w.hint || "" })),
+          ...vol.bonusWords.map(bw => ({ bucket: "bonus", label: bw.id, word: bw.word, meaning: bw.meaning, pos: bw.pos || "", hint: bw.hint || "" }))
+        ];
+        const found = allItems.find(x => x.bucket === bucket && x.word === word);
+        if (found) speakWordExplanation(found);
+      }));
+      document.querySelectorAll("[data-word-bucket]").forEach(b => b.addEventListener("click", () => {
+        const bucket = b.dataset.wordBucket;
+        const word = b.dataset.word;
+        const key = wordKey(bucket, word);
+        const cur = getWordStatus(vs, bucket, word);
+        const nextVal = cur === b.dataset.val ? null : b.dataset.val;
+        vs.wordStatus[key] = nextVal;
+        saveState();
+        const itemMeta = [
+          ...vol.words.map(w => ({ bucket: "main", label: w.num, word: w.word, meaning: w.meaning, pos: w.pos || "", hint: w.hint || "" })),
+          ...vol.bonusWords.map(bw => ({ bucket: "bonus", label: bw.id, word: bw.word, meaning: bw.meaning, pos: bw.pos || "", hint: bw.hint || "" }))
+        ].find(x => x.bucket === bucket && x.word === word);
+        if (itemMeta) {
+          sendWordCheckLog(vol, bucket, itemMeta, nextVal);
+          if (nextVal === "new") speakWordExplanation(itemMeta);
+        }
+        render();
+      }));
+      document.querySelectorAll("[data-unified-qid]").forEach(b => b.addEventListener("click", () => {
+        const qObj = getUnifiedQuestions(vol).find(x => x.id === b.dataset.unifiedQid);
+        if (qObj) handleUnifiedChoice(vol, qObj, b.dataset.choice);
+      }));
+      document.querySelectorAll("[data-action]").forEach(b => b.addEventListener("click", () => {
+        const act = b.dataset.action;
+        const sess = getOrCreateRoundSession(vol);
+        if (act === "show-clue") { sess.clueShown = true; render(); }
+        else if (act === "next-question") {
+          if (sess.index + 1 < sess.queue.length) {
+            sess.index += 1;
+            sess.answeredChoice = null;
+            sess.answeredRight = null;
+            sess.clueShown = sess.round >= 3;
+            sess.qStartTime = Date.now();
+          } else {
+            sess.roundDone = true;
+          }
+          render();
+        } else if (act === "start-retry") {
+          startNextRetryRound(vol);
+        } else if (act === "restart-quiz") {
+          restartUnifiedQuiz(vol);
+        }
+      }));
+    }
+
+    function guardedOpenParentModal() {
+      const savedPin = localStorage.getItem(PARENT_PIN_KEY) || DEFAULT_PARENT_PIN;
+      const input = window.prompt("어머님 PIN(4자리)을 입력하세요.");
+      if (input === null) return;
+      if (input.trim() !== savedPin) { showToast("PIN이 일치하지 않습니다."); return; }
+      openParentModal();
+    }
+
+    function openParentModal() {
+      hideModal("reset-confirm-modal");
+      const body = document.getElementById("parent-modal-body");
+      const lastSync = localStorage.getItem(SYNC_KEY) || "없음";
+      const curPin = localStorage.getItem(PARENT_PIN_KEY) || DEFAULT_PARENT_PIN;
+      body.innerHTML = `
+        <div class="space-y-2">
+          <label class="block font-extrabold text-sm text-slate-800">Apps Script 웹 앱 URL (Lucas_Minjae_Quiz_Log)</label>
+          <input id="webhook-url-input" type="url" value="${webhookUrl.replace(/"/g, "&quot;")}" class="w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm" placeholder="https://script.google.com/macros/s/.../exec" />
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button id="save-webhook-btn" type="button" class="touch-btn px-4 rounded-2xl bg-sky-600 text-white font-bold text-sm">URL 저장 &amp; 동기화</button>
+            <button id="pull-sheet-btn" type="button" class="touch-btn px-4 rounded-2xl bg-indigo-600 text-white font-bold text-sm">시트 기록 불러오기</button>
+            <button id="test-webhook-btn" type="button" class="touch-btn px-4 rounded-2xl bg-slate-100 text-slate-800 font-bold text-sm">테스트 행 전송</button>
+            <button id="change-pin-btn" type="button" class="touch-btn px-4 rounded-2xl bg-slate-800 text-white font-bold text-sm">PIN 변경 (${curPin})</button>
+            <button id="export-csv-btn" type="button" class="touch-btn px-4 rounded-2xl bg-emerald-600 text-white font-bold text-sm">CSV 백업</button>
+            <button id="open-reset-btn" type="button" class="touch-btn px-4 rounded-2xl bg-amber-100 text-amber-900 font-bold text-sm">진도 초기화</button>
+          </div>
+          <p class="text-xs text-slate-500">대기 중 큐: <strong>${queue.length}</strong>건 · 마지막 시트 동기화: <strong>${lastSync}</strong> · 상태: <strong>${isWebhookConfigured(webhookUrl) ? "연결됨" : "Placeholder (배포 후 교체 필요)"}</strong></p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 divide-y">
+          ${VOLUMES.map(v => `<div class="px-4 py-3 flex justify-between text-sm"><strong>${v.volLabel} · ${v.title}</strong><span>★ ${volumeStars(v.id)} / 14</span></div>`).join("")}
+        </div>`;
+      showModal("parent-modal");
+
+      document.getElementById("save-webhook-btn").addEventListener("click", async () => {
+        webhookUrl = document.getElementById("webhook-url-input").value.trim();
+        localStorage.setItem(WEBHOOK_KEY, webhookUrl);
+        localStorage.removeItem(RESET_TS_KEY);
+        await flushQueue();
+        await pullQuizLogsFromSheet(webhookUrl, false, false);
+        showToast("웹훅 URL이 저장되었습니다.");
+        openParentModal();
+      });
+      document.getElementById("pull-sheet-btn").addEventListener("click", async () => {
+        webhookUrl = document.getElementById("webhook-url-input").value.trim();
+        localStorage.setItem(WEBHOOK_KEY, webhookUrl);
+        localStorage.removeItem(RESET_TS_KEY);
+        await pullQuizLogsFromSheet(webhookUrl, true, false);
+        openParentModal();
+      });
+      document.getElementById("test-webhook-btn").addEventListener("click", () => {
+        webhookUrl = document.getElementById("webhook-url-input").value.trim();
+        localStorage.setItem(WEBHOOK_KEY, webhookUrl);
+        if (!isWebhookConfigured(webhookUrl)) { showToast("먼저 실제 /exec URL을 입력해 주세요."); return; }
+        enqueueLog({ timestamp: new Date().toISOString(), vol: "Vol. 11", question: "TEST", word: "test", type: "Direct", firstTryCorrect: true, retries: 0, chosenAnswer: "A", correctAnswer: "A", durationSec: 1 });
+        showToast("테스트 행을 전송했습니다.");
+        openParentModal();
+      });
+      document.getElementById("change-pin-btn").addEventListener("click", () => {
+        const nextPin = window.prompt("새 4자리 PIN을 입력하세요.", curPin);
+        if (!nextPin) return;
+        const clean = nextPin.trim();
+        if (!/^\d{4}$/.test(clean)) { showToast("숫자 4자리만 입력하세요."); return; }
+        localStorage.setItem(PARENT_PIN_KEY, clean);
+        showToast("PIN이 변경되었습니다.");
+        openParentModal();
+      });
+      document.getElementById("export-csv-btn").addEventListener("click", () => {
+        const rows = [["Vol", "Question", "Solved", "FirstTryCorrect"]];
+        VOLUMES.forEach(v => {
+          const vs = state.volumes[v.id];
+          ["quizAnswers", "newsAnswers", "bonusAnswers"].forEach(b => Object.entries(vs[b] || {}).forEach(([qid, r]) => rows.push([v.volLabel, qid, !!r.solved, r.firstTryCorrect ?? ""])));
+        });
+        const blob = new Blob([rows.map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "Lucas_Minjae_Quiz_Log_Backup.csv"; a.click();
+      });
+      document.getElementById("open-reset-btn").addEventListener("click", () => {
+        showModal("reset-confirm-modal");
+      });
+    }
+
+    document.getElementById("close-parent-btn").addEventListener("click", () => {
+      hideModal("reset-confirm-modal");
+      hideModal("parent-modal");
+    });
+    document.getElementById("cancel-reset-btn").addEventListener("click", () => {
+      hideModal("reset-confirm-modal");
+    });
+    document.getElementById("confirm-reset-btn").addEventListener("click", () => {
+      state = createEmptyState(); queue = []; saveState(); saveQueue();
+      localStorage.removeItem(SYNC_KEY);
+      localStorage.setItem(RESET_TS_KEY, new Date().toISOString());
+      Object.keys(roundSessions).forEach(k => delete roundSessions[k]);
+      hideModal("reset-confirm-modal");
+      hideModal("parent-modal");
+      render(); showToast("초기화되었습니다.");
+    });
+
+    function flushOnBackground() {
+      try {
+        if (!queue.length || !isWebhookConfigured(webhookUrl)) return;
+        const payload = JSON.stringify(queue);
+        if (navigator.sendBeacon) {
+          const blob = new Blob([payload], { type: "text/plain;charset=utf-8" });
+          const ok = navigator.sendBeacon(webhookUrl, blob);
+          if (ok) { queue = []; saveQueue(); return; }
+        }
+        flushQueue();
+      } catch (e) {}
+    }
+
+    window.addEventListener("pagehide", flushOnBackground);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") flushOnBackground();
+    });
+    window.addEventListener("online", () => { flushQueue(); });
+
+    window.addEventListener("load", async () => {
+      hideModal("parent-modal");
+      hideModal("reset-confirm-modal");
+      initVoices();
+      webhookUrl = resolveInitialWebhookUrl();
+      render();
+      if (isWebhookConfigured(webhookUrl)) {
+        await flushQueue();
+        const pulled = await pullQuizLogsFromSheet(webhookUrl, false, true);
+        if (pulled) { localStorage.removeItem(RESET_TS_KEY); render(); }
+      }
+    });
+  </script>
+</body>
+</html>
