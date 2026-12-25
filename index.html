@@ -192,7 +192,7 @@
         const synth = window.speechSynthesis;
         synth.cancel();
         const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = "en-US"; utter.rate = 0.85; utter.pitch = 1.0;
+        utter.lang = "en-US"; utter.rate = 1; utter.pitch = 1.0;
         const voice = pickEnglishVoice();
         if (voice) utter.voice = voice;
         synth.speak(utter);
