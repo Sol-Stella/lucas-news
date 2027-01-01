@@ -130,7 +130,6 @@
       `;
     }
 
-    // YouTube IFrame Player API state
     let ytPlayer = null;
     let ytApiReady = false;
     let pendingYtVolId = null;
@@ -174,11 +173,7 @@
       const overlay = document.getElementById("video-end-overlay");
       if (overlay) overlay.classList.add("hidden");
 
-      const playerVars = {
-        rel: 0,
-        modestbranding: 1,
-        playsinline: 1
-      };
+      const playerVars = { rel: 0, modestbranding: 1, playsinline: 1 };
       if (window.location.origin && window.location.origin.startsWith("http")) {
         playerVars.origin = window.location.origin;
       }
@@ -253,8 +248,6 @@
 
     let webhookUrl = localStorage.getItem(WEBHOOK_KEY) || DEFAULT_WEBHOOK_URL;
     let flushTimer = null;
-
-    // Unified 14-question Round 1 -> Retry Round 2+ session state per volume
     const roundSessions = {};
 
     function getUnifiedQuestions(vol) {
@@ -369,11 +362,29 @@
     }
     initVoices();
 
+    const PREFERRED_EN_US_VOICES = [
+      "ava (premium)", "ava (enhanced)", "ava",
+      "samantha (enhanced)", "samantha",
+      "nicky", "allison", "zoe", "evan", "tom", "aaron"
+    ];
+
     function pickEnglishVoice() {
       const voices = (window.speechSynthesis && window.speechSynthesis.getVoices()) || cachedVoices || [];
       if (voices.length) cachedVoices = voices;
-      const norm = (v) => String(v.lang || "").replace("_", "-").toLowerCase();
-      return voices.find((v) => norm(v) === "en-us") || voices.find((v) => norm(v).startsWith("en-")) || null;
+      const normLang = (v) => String(v.lang || "").replace("_", "-").toLowerCase();
+      const normName = (v) => String(v.name || "").toLowerCase();
+
+      const enUsVoices = voices.filter((v) => normLang(v) === "en-us");
+      const pool = enUsVoices.length ? enUsVoices : voices.filter((v) => normLang(v).startsWith("en-"));
+      if (!pool.length) return null;
+
+      for (const pref of PREFERRED_EN_US_VOICES) {
+        const hit = pool.find((v) => normName(v).includes(pref));
+        if (hit) return hit;
+      }
+
+      const nonCompactUs = enUsVoices.find((v) => !/compact|novelty|zarvox|trinoids|whisper|cellos|bells|boing|bubbles|bad news|good news|pipe organ|bahh/i.test(v.name || ""));
+      return nonCompactUs || enUsVoices[0] || pool[0];
     }
 
     function speakText(text) {
@@ -434,7 +445,7 @@
         await fetch(webhookUrl, {
           method: "POST", mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(batch.map(x => ({ ...x, round: x.round ?? (x.type === 'WordCheck' ? 0 : Number(x.retries || 0) + 1) })))
+          body: JSON.stringify(batch.map(x => ({ ...x, round: x.round ?? (x.type === "WordCheck" ? 0 : Number(x.retries || 0) + 1) })))
         });
         queue = queue.slice(batch.length);
         saveQueue();
@@ -484,8 +495,8 @@
         const existing = vs[bucket][qNum];
         const retries = Number(row.Retries ?? row.retries ?? 0);
         const firstTry = String(row.FirstTryCorrect ?? row.firstTryCorrect).toUpperCase() === "TRUE";
-        const chosen = String(row.ChosenAnswer || row.chosenAnswer || "").trim().toUpperCase();
-        const correctAns = String(row.CorrectAnswer || row.correctAnswer || "").trim().toUpperCase();
+        const chosen = String(row.ChosenAnswer ?? row.chosenAnswer ?? "").trim().toUpperCase();
+        const correctAns = String(row.CorrectAnswer ?? row.correctAnswer || "").trim().toUpperCase();
         const isRowCorrect = (chosen && correctAns && chosen === correctAns) || (firstTry && retries === 0);
 
         const prevWrong = Array.isArray(existing?.wrongChoices) ? existing.wrongChoices.slice() : [];
@@ -549,6 +560,7 @@
       return ["quizAnswers", "newsAnswers", "bonusAnswers"].reduce((sum, k) =>
         sum + Object.values(vs[k] || {}).filter(x => x && x.firstTryCorrect === true).length, 0);
     }
+
     function volumeStars(volId) {
       const vs = state.volumes[volId];
       if (!vs) return 0;
@@ -695,10 +707,13 @@
             <span class="text-xs font-extrabold text-slate-600">★ ${sess.rescuedSet.size} / ${totalQ}</span>
           </div>
           <div class="bg-white rounded-3xl border-2 p-6 space-y-4" style="border-color:var(--accent-border)">
-            <div class="flex justify-between items-center"><div class="flex items-center gap-2 flex-wrap">
-  <span class="px-3 py-1 rounded-full bg-[var(--accent)] text-white text-xs font-extrabold">${qObj.id} · ${qObj.type}</span>
-  ${/opposite|antonym/i.test(`${qObj.type || ""} ${qObj.skill || ""}`) ? '<span class="px-3 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-300 text-xs font-black">Opposite · 반대 뜻!</span>' : ""}
-</div><span class="text-xs font-bold text-slate-500">14-Q Unified Round</span></div>
+            <div class="flex justify-between items-center">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-3 py-1 rounded-full bg-[var(--accent)] text-white text-xs font-extrabold">${qObj.id} · ${qObj.type}</span>
+                ${/opposite|antonym/i.test(`${qObj.type || ""} ${qObj.skill || ""}`) ? '<span class="px-3 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-300 text-xs font-black">Opposite · 반대 뜻!</span>' : ""}
+              </div>
+              <span class="text-xs font-bold text-slate-500">14-Q Unified Round</span>
+            </div>
             ${qObj.context ? `<p class="quiz-text bg-slate-50 rounded-2xl p-3">${qObj.context}</p>` : ""}
             <h3 class="quiz-text text-xl font-extrabold">${qObj.prompt}</h3>
             ${clueHtml}
@@ -803,14 +818,14 @@
             </div>
             ${renderVideoPlayerHtml(vol)}
             <p class="text-slate-700">${vol.summary}</p>
-${Array.isArray(vol.retell) && vol.retell.some(Boolean) ? `
-  <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-1.5">
-    <div class="text-xs font-black uppercase tracking-wider text-[var(--accent-deep)]">Quick Retell (단서 3줄)</div>
-    <ol class="list-decimal list-inside text-sm font-semibold text-slate-700 space-y-1">
-      ${vol.retell.filter(Boolean).map(line => `<li>${line}</li>`).join("")}
-    </ol>
-  </div>
-` : ""}
+            ${Array.isArray(vol.retell) && vol.retell.some(Boolean) ? `
+              <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-1.5">
+                <div class="text-xs font-black uppercase tracking-wider text-[var(--accent-deep)]">Quick Retell (단서 3줄)</div>
+                <ol class="list-decimal list-inside text-sm font-semibold text-slate-700 space-y-1">
+                  ${vol.retell.filter(Boolean).map(line => `<li>${line}</li>`).join("")}
+                </ol>
+              </div>
+            ` : ""}
           </div>`;
         }
       } else {
@@ -899,7 +914,6 @@ ${Array.isArray(vol.retell) && vol.retell.some(Boolean) ? `
         }
       }));
 
-      // Mount or destroy YouTube IFrame Player API
       if (state.selectedVolId && state.activeTab === "video" && unlocked && !extractDriveId(vol)) {
         mountYtPlayer(vol);
         document.getElementById("replay-video-btn")?.addEventListener("click", () => {
