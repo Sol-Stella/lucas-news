@@ -87,6 +87,74 @@
     const SPEAKER_SVG = `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>`;
     const VOLUMES = Array.isArray(window.ALL_VOLUMES) && window.ALL_VOLUMES.length ? window.ALL_VOLUMES : [];
 
+    // YouTube IFrame Player API state
+    let ytPlayer = null;
+    let ytApiReady = false;
+    let pendingYtVolId = null;
+
+    window.onYouTubeIframeAPIReady = function () {
+      ytApiReady = true;
+      if (pendingYtVolId && state.selectedVolId === pendingYtVolId && state.activeTab === "video") {
+        const vol = VOLUMES.find(v => v.id === pendingYtVolId);
+        if (vol) mountYtPlayer(vol);
+      }
+    };
+
+    function ensureYtApi() {
+      if (window.YT && window.YT.Player) {
+        ytApiReady = true;
+        return;
+      }
+      if (document.getElementById("yt-iframe-api-script")) return;
+      const tag = document.createElement("script");
+      tag.id = "yt-iframe-api-script";
+      tag.src = "https://www.youtube.com/iframe_api";
+      document.head.appendChild(tag);
+    }
+
+    function destroyYtPlayer() {
+      if (ytPlayer && typeof ytPlayer.destroy === "function") {
+        try { ytPlayer.destroy(); } catch (e) {}
+      }
+      ytPlayer = null;
+    }
+
+    function mountYtPlayer(vol) {
+      destroyYtPlayer();
+      pendingYtVolId = vol.id;
+      ensureYtApi();
+      if (!ytApiReady || !window.YT || !window.YT.Player) return;
+
+      const slot = document.getElementById("yt-player-slot");
+      if (!slot) return;
+
+      const overlay = document.getElementById("video-end-overlay");
+      if (overlay) overlay.classList.add("hidden");
+
+      const playerVars = {
+        rel: 0,
+        modestbranding: 1,
+        playsinline: 1
+      };
+      if (window.location.origin && window.location.origin.startsWith("http")) {
+        playerVars.origin = window.location.origin;
+      }
+
+      ytPlayer = new window.YT.Player("yt-player-slot", {
+        host: "https://www.youtube-nocookie.com",
+        videoId: vol.videoId,
+        playerVars,
+        events: {
+          onStateChange: (event) => {
+            if (event.data === window.YT.PlayerState.ENDED) {
+              const el = document.getElementById("video-end-overlay");
+              if (el) el.classList.remove("hidden");
+            }
+          }
+        }
+      });
+    }
+
     function showModal(id) {
       const el = document.getElementById(id);
       if (!el) return;
@@ -372,8 +440,8 @@
         const existing = vs[bucket][qNum];
         const retries = Number(row.Retries ?? row.retries ?? 0);
         const firstTry = String(row.FirstTryCorrect ?? row.firstTryCorrect).toUpperCase() === "TRUE";
-        const chosen = String(row.ChosenAnswer ?? row.chosenAnswer ?? "").trim().toUpperCase();
-        const correctAns = String(row.CorrectAnswer ?? row.correctAnswer ?? "").trim().toUpperCase();
+        const chosen = String(row.ChosenAnswer || row.chosenAnswer || "").trim().toUpperCase();
+        const correctAns = String(row.CorrectAnswer || row.correctAnswer || "").trim().toUpperCase();
         const isRowCorrect = (chosen && correctAns && chosen === correctAns) || (firstTry && retries === 0);
 
         const prevWrong = Array.isArray(existing?.wrongChoices) ? existing.wrongChoices.slice() : [];
@@ -589,6 +657,7 @@
     function render() {
       const app = document.getElementById("app");
       if (!state.selectedVolId) {
+        destroyYtPlayer();
         document.body.className = "theme-sky min-h-screen antialiased";
         const total = VOLUMES.reduce((s, v) => s + volumeStars(v.id), 0);
         const curBatch = BATCHES.find(b => b.key === activeBatchKey) || BATCHES[0] || { items: [] };
@@ -674,8 +743,21 @@
         } else {
           content = `<div class="bg-white rounded-3xl border-2 p-6 space-y-4" style="border-color:var(--accent-border)">
             <div class="rounded-2xl bg-amber-50 border border-amber-300 p-4 font-extrabold text-amber-950">All 14 questions rescued! NAS File App path: ${vol.nasHint}</div>
-            <h2 class="text-2xl font-black">${vol.videoTitle}</h2>
-            <div class="video-frame-wrap"><iframe src="https://www.youtube-nocookie.com/embed/${vol.videoId}?rel=0" allowfullscreen></iframe></div>
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <h2 class="text-2xl font-black">${vol.videoTitle}</h2>
+              <button type="button" data-tab="quiz" class="touch-btn px-4 rounded-2xl bg-slate-100 font-bold text-sm">← 퀴즈로 돌아가기</button>
+            </div>
+            <div class="video-frame-wrap">
+              <div id="yt-player-slot" class="absolute inset-0 w-full h-full"></div>
+              <div id="video-end-overlay" class="hidden absolute inset-0 z-10 bg-slate-950/95 text-white flex flex-col items-center justify-center gap-4 p-6 text-center">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-sky-300">${vol.volLabel} Replay</div>
+                <div class="text-xl sm:text-2xl font-black">${vol.videoTitle}</div>
+                <div class="flex flex-wrap justify-center gap-3 pt-1">
+                  <button id="replay-video-btn" type="button" class="touch-btn px-5 rounded-2xl bg-sky-500 text-white font-extrabold">원래 영상 다시 보기</button>
+                  <button id="back-to-quiz-btn" type="button" class="touch-btn px-5 rounded-2xl bg-white text-slate-900 font-extrabold">퀴즈로 돌아가기</button>
+                </div>
+              </div>
+            </div>
             <p class="text-slate-700">${vol.summary}</p>
           </div>`;
         }
@@ -701,9 +783,15 @@
         </header>
         <main class="max-w-5xl w-full mx-auto px-4 py-5">${content}</main>`;
 
-      document.getElementById("back-home-btn").addEventListener("click", () => { state.selectedVolId = null; saveState(); render(); });
+      document.getElementById("back-home-btn").addEventListener("click", () => {
+        destroyYtPlayer();
+        state.selectedVolId = null; saveState(); render();
+      });
       document.getElementById("open-parent-btn").addEventListener("click", guardedOpenParentModal);
-      document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => { state.activeTab = b.dataset.tab; saveState(); render(); }));
+      document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => {
+        if (b.dataset.tab !== "video") destroyYtPlayer();
+        state.activeTab = b.dataset.tab; saveState(); render();
+      }));
       document.querySelectorAll("[data-speak]").forEach(b => b.addEventListener("click", () => speakText(b.dataset.speak)));
       document.querySelectorAll("[data-speak-exp-word]").forEach(b => b.addEventListener("click", () => {
         const bucket = b.dataset.speakExpBucket;
@@ -758,6 +846,28 @@
           restartUnifiedQuiz(vol);
         }
       }));
+
+      // Mount or destroy YouTube IFrame Player API
+      if (state.selectedVolId && state.activeTab === "video" && unlocked) {
+        mountYtPlayer(vol);
+        document.getElementById("replay-video-btn")?.addEventListener("click", () => {
+          document.getElementById("video-end-overlay")?.classList.add("hidden");
+          if (ytPlayer && typeof ytPlayer.seekTo === "function") {
+            ytPlayer.seekTo(0, true);
+            ytPlayer.playVideo();
+          } else {
+            mountYtPlayer(vol);
+          }
+        });
+        document.getElementById("back-to-quiz-btn")?.addEventListener("click", () => {
+          destroyYtPlayer();
+          state.activeTab = "quiz";
+          saveState();
+          render();
+        });
+      } else {
+        destroyYtPlayer();
+      }
     }
 
     function guardedOpenParentModal() {
@@ -847,6 +957,7 @@
       hideModal("reset-confirm-modal");
     });
     document.getElementById("confirm-reset-btn").addEventListener("click", () => {
+      destroyYtPlayer();
       state = createEmptyState(); queue = []; saveState(); saveQueue();
       localStorage.removeItem(SYNC_KEY);
       localStorage.setItem(RESET_TS_KEY, new Date().toISOString());
